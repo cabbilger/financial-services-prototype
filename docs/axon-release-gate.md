@@ -1,4 +1,4 @@
-﻿# Axon FY2024 release gate
+# Axon FY2024 release gate
 
 The release requires three independently verified entries in `tests/golden/golden_values.yaml`.
 For each entry use `company: "Axon Enterprise, Inc."`, `cik: "0001069183"`,
@@ -27,6 +27,5 @@ $env:EDGAR_OFFLINE = "1"
 uv run --locked pytest tests/unit/test_golden.py
 ```
 
-A green ordinary CI run does not establish this release gate. The three source filings also
-need byte-for-byte recorded fixtures and provenance sidecars before the evidence package is
-reproducible.
+A green ordinary CI run does not establish this release gate. The three source filings and their provenance sidecars are recorded as fixtures.
+The candidate build still needs to consume and verify these pinned filing documents.
