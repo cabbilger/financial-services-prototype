@@ -17,5 +17,5 @@ Finance Eval Workbench. SPEC.md is the source of truth. Current task: **Phase 1A
 ## Workflow
 - Show the plan (file layout and build order) before writing code.
 - After each step run `uv run ruff check`, `uv run pyright` and `uv run pytest`, and report results.
-- Small commits with clear messages; push after each.
+- Small commits with clear messages. `main` is protected: work on a branch and open a pull request after each step; never push to `main` directly. Squash-merge only when the maintainer says so.
 - When Phase 1A's "done means" is met, stop and report: what was built, test results, and any open questions.
