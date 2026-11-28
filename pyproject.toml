@@ -3,6 +3,8 @@ name = "edgar-core"
 version = "0.1.0"
 description = "Auditable SEC EDGAR retrieval library for the Finance Eval Workbench"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx==0.28.1",
