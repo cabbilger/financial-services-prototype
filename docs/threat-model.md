@@ -43,9 +43,9 @@ Vector: a malicious package version or GitHub Action.
 | No install scripts: wheels only, `no-build = true`, Node from a hashed wheel | `test_lockfile_committed_and_only_pypi`; CI env `PYRIGHT_PYTHON_GLOBAL_NODE=0` | In place |
 | Actions pinned to full SHAs; `contents: read`; `persist-credentials: false`; no `pull_request_target` | `test_actions_pinned_to_full_sha`, `test_least_privilege_and_safe_triggers`, `test_checkout_does_not_persist_credentials`, `test_job_permissions_allowlisted` | In place |
 | Known-vulnerability audit | CI step `pip-audit`; Dependabot alerts | In place / Configured |
-| Static analysis | CodeQL workflow (`python`, `actions`) | In place once public (results need code scanning) |
-| Independent posture score | OpenSSF Scorecard workflow; badge in README | In place once public |
-| SBOM and provenance for releases | Release workflow: CycloneDX SBOM + build-provenance attestation, verify with `gh attestation verify` | In place once public |
+| Static analysis | CodeQL workflow (`python`, `actions`); required check on `main` | In place |
+| Independent posture score | OpenSSF Scorecard workflow; badge in README | In place |
+| SBOM and provenance for releases | Release workflow: CycloneDX SBOM + build-provenance attestation, verify with `gh attestation verify` | In place (first exercised at the first `v*` release) |
 
 ### T2. Account takeover
 Vector: stolen credentials, a session token or a leaked PAT.
@@ -53,10 +53,10 @@ Vector: stolen credentials, a session token or a leaked PAT.
 | Control | Proof | Status |
 |---|---|---|
 | Phishing-resistant 2FA (passkey or security key) on GitHub, Google, Cloudflare | Account settings; GitHub org/user security log | Configured by owner |
-| `main` protected: PRs required, required checks, no force push, linear history | Repository ruleset; `gh api repos/{repo}/rulesets` | Configured (once public) |
-| Signed commits required on `main` | Ruleset `required_signatures`; GitHub "Verified" badge | Configured (needs the owner's SSH signing key) |
+| `main` protected: PRs required, required checks, no force push, linear history | Ruleset `main protection`; `gh api repos/cabbilger/financial-services-prototype/rulesets` | Configured |
+| Signed commits required on `main` | Ruleset rule `required_signatures`; GitHub "Verified" badge | Configured (squash merges are GitHub-signed; local signing needs the owner's SSH key) |
 | No long-lived deploy keys: GitHub OIDC to Google / Cloudflare-scoped token in an Environment | Deploy workflow review | Planned (foundation step 2) |
-| Secret scanning with push protection | Repository security settings | Configured (once public) |
+| Secret scanning with push protection | Repository security settings | Configured |
 
 ### T3. Prompt injection
 Vector: instructions hidden in filing text, search results or tool output.
@@ -111,7 +111,7 @@ Vector: golden values edited by an agent or an unreviewed change.
 | Control | Proof | Status |
 |---|---|---|
 | Golden values entered only by the maintainer; schema-validated | CLAUDE.md rule 6; `tests/unit/test_golden.py` | In place |
-| Changes to `tests/golden/` reach `main` only via a reviewed PR | Ruleset | Configured (once public) |
+| Changes to `tests/golden/` reach `main` only via a PR with passing checks | Ruleset `main protection` | Configured |
 
 ## Residual risks and assumptions
 - A compromised maintainer machine defeats most repo controls. Mitigations are 2FA, the
@@ -119,6 +119,9 @@ Vector: golden values edited by an agent or an unreviewed change.
 - `uvx pip-audit` in CI resolves pip-audit's own dependencies outside the lockfile, under the
   same 7-day cooldown. It runs without secrets and with a read-only token.
 - Dependabot's cooldown does not apply to security updates; those PRs need extra review.
+- Solo maintainer: PRs are required but need 0 approvals, because GitHub doesn't let authors
+  approve their own PRs. The review control is the required checks plus the owner reading each
+  PR. Scorecard's Code-Review check will score low for this reason.
 - Scorecard's Branch-Protection check can read only part of the settings without an admin
   token. The workflow deliberately uses no extra token, so that check may score lower than the
   real configuration.
