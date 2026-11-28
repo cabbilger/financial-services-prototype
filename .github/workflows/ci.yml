@@ -1,23 +1,48 @@
 name: CI
 
+# Security rules for this workflow (enforced by tests/unit/test_repo_policy.py):
+# - every action is pinned to a full commit SHA (Dependabot updates the pins, 7-day cooldown);
+# - least-privilege token: contents: read only;
+# - triggers are push and pull_request only (never pull_request_target);
+# - no secrets are used, and CI never calls the SEC.
 on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
-      # CI never calls the SEC. Live tests stay disabled; offline mode guards against stray calls.
       EDGAR_LIVE_TESTS: "0"
       EDGAR_OFFLINE: "1"
+      UV_LOCKED: "1"
+      # Fail instead of silently downloading Node.js: pyright must use the locked wheel.
+      PYRIGHT_PYTHON_GLOBAL_NODE: "0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
           python-version: "3.12"
+          enable-cache: false
+      - run: uv lock --check
       - run: uv sync --locked
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pyright
       - run: uv run pytest
+      - name: Vulnerability audit (pip-audit on the locked, hashed requirements)
+        run: |
+          uv export --frozen --all-groups --format requirements-txt --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+          uvx --exclude-newer "7 days" pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" \
+            --require-hashes --disable-pip --progress-spinner off
