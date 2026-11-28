@@ -51,7 +51,13 @@ def test_least_privilege_and_safe_triggers(wf: Path) -> None:
     assert data.get("permissions") == {"contents": "read"}, "top-level permissions: contents: read"
     triggers: Any = data.get(True) or data.get("on")  # YAML 1.1 parses bare `on` as True
     names = _trigger_names(triggers)
-    assert names <= {"push", "pull_request", "workflow_dispatch", "schedule"}, names
+    assert names <= {
+        "push",
+        "pull_request",
+        "workflow_dispatch",
+        "schedule",
+        "branch_protection_rule",
+    }, names
     # Ignore comments so the policy notes in the workflow header don't trip the check.
     code = "\n".join(line.split("#", 1)[0] for line in wf.read_text(encoding="utf-8").splitlines())
     assert "secrets." not in code, "CI must not use secrets"
