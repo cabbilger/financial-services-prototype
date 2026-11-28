@@ -41,7 +41,7 @@ TOOLS: tuple[ToolSpec, ...] = (
     ToolSpec(
         "search_full_text", SearchFullTextInput, SearchFullTextOutput, search_full_text, False
     ),
-    ToolSpec("get_fact_series", GetFactSeriesInput, GetFactSeriesOutput, get_fact_series, False),
+    ToolSpec("get_fact_series", GetFactSeriesInput, GetFactSeriesOutput, get_fact_series, True),
     ToolSpec("get_frame", GetFrameInput, GetFrameOutput, get_frame, False),
     ToolSpec("get_offering", GetOfferingInput, GetOfferingOutput, get_offering, False),
     ToolSpec("query_ledger", QueryLedgerInput, QueryLedgerOutput, query_ledger, False),
