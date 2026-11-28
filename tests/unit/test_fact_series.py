@@ -335,3 +335,12 @@ def test_selected_provenance_does_not_inherit_other_filing_frame() -> None:
         point.frame_evidence_frame,
         point.frame_evidence_value,
     ) == (older.accn, "CY2023", Decimal(100))
+
+
+def test_axon_occurrences_include_amendment(harness: Harness) -> None:
+    series = ok(harness, AXON, "us-gaap:LiabilitiesCurrent", pt="instant")
+    p = point(series, None, date(2024, 12, 31))
+    observed = {(o.value, o.accession) for o in p.reported_occurrences}
+    assert (Decimal("997586000"), "0001069183-25-000019") in observed
+    assert (Decimal("1677875000"), "0001069183-25-000075") in observed
+    assert (Decimal("1677875000"), "0001628280-26-011360") in observed

@@ -54,6 +54,11 @@ in SEC behavior.
 Not covered yet: a 10-Q document. The available ones are about 1 MB or more, so one will be
 chosen in Phase 1B step 6 when section extraction needs it.
 
+The Axon original 2024 10-K, 2024 10-K/A and 2025 comparative 10-K are recorded
+byte-for-byte. Their statement cells, reporting contexts, and amendment restatement table
+are verified offline in `tests/unit/test_axon_evidence.py`; metadata sidecars record source
+URLs, retrieval times and SHA-256 hashes.
+
 ## Inventory (generated from the `.meta.json` sidecars)
 
 ### Ticker maps
@@ -157,6 +162,10 @@ chosen in Phase 1B step 6 when section extraction needs it.
 | `doc_0001193125-16-556520_d325078d8k.htm` | 14,944 | https://www.sec.gov/Archives/edgar/data/320193/000119312516556520/d325078d8k.htm | 2026-11-28 |
 | `doc_0001193125-16-556520_d325078dex991.htm` | 99,884 | https://www.sec.gov/Archives/edgar/data/320193/000119312516556520/d325078dex991.htm | 2026-11-28 |
 | `doc_0001193125-24-221406_d886256d8k.htm` | 40,907 | https://www.sec.gov/Archives/edgar/data/730272/000119312524221406/d886256d8k.htm | 2026-11-28 |
+
+| `doc_0001069183-25-000019_axon-20241231.htm` | 3,325,691 | https://www.sec.gov/Archives/edgar/data/1069183/000106918325000019/axon-20241231.htm | 2026-11-28 |
+| `doc_0001069183-25-000075_axon-20241231.htm` | 3,471,575 | https://www.sec.gov/Archives/edgar/data/1069183/000106918325000075/axon-20241231.htm | 2026-11-28 |
+| `doc_0001628280-26-011360_axon-20251231.htm` | 2,670,031 | https://www.sec.gov/Archives/edgar/data/1069183/000162828026011360/axon-20251231.htm | 2026-11-28 |
 
 ### Offerings (Form D / C)
 
