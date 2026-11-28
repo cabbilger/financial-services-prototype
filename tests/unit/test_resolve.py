@@ -145,7 +145,7 @@ def test_registry_lists_all_nine_tools() -> None:
         "get_offering",
         "query_ledger",
     ]
-    assert [t.name for t in TOOLS if t.implemented] == ["resolve_entity"]
+    assert [t.name for t in TOOLS if t.implemented] == ["resolve_entity", "list_filings"]
 
 
 @pytest.mark.parametrize("spec", TOOLS, ids=lambda t: t.name)
