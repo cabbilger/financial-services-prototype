@@ -223,13 +223,20 @@ def test_instant_never_derived(harness: Harness) -> None:
     assert "duration items only" in r.reason
 
 
-def test_no_derivable_q4_is_not_found(harness: Harness) -> None:
-    """Burtech-like case via a tag with no annual periods: Apple Assets is instant, so use
-    NetCashProvided... with derive on a tag that exists; here: a tag with only quarterly data
-    is not recorded, so check the reason path through the Apple `Revenues` gaps instead."""
+def test_q4_gaps_name_their_tag_and_period(harness: Harness) -> None:
+    """Apple's `Revenues` tag has one annual period without aligned quarters; it is listed as a
+    gap with its tag and dates, next to the years that could be derived."""
     out = ok(harness, APPLE, "us-gaap:Revenues", q4=True)
     assert out.q4_gaps
     assert all(g.tag == "Revenues" for g in out.q4_gaps)
+    assert all(g.annual_start < g.annual_end for g in out.q4_gaps)
+
+
+def test_no_derivable_q4_at_all_is_not_found(harness: Harness) -> None:
+    """Burtech (companyfacts only, no companyconcept fixtures): an unrecorded tag is a 404,
+    so asking for Q4 returns NotFound rather than an empty success."""
+    r = run(harness, "2098707", "us-gaap:Revenues", q4=True)
+    assert isinstance(r, NotFound)
 
 
 # --- units, inputs, provenance --------------------------------------------------------------
