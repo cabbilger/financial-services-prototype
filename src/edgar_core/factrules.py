@@ -38,6 +38,18 @@ DURATION_RANGES: dict[DurationClass, tuple[int, int]] = {
     "annual": (357, 371),
 }
 
+# Explicitly supported additive monetary flows. Unknown tags are not safe to subtract.
+ADDITIVE_FACTS = frozenset(
+    ("us-gaap", tag, "USD")
+    for tag in (
+        "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "RevenueFromContractWithCustomerIncludingAssessedTax",
+        "Revenues",
+        "SalesRevenueNet",
+        "NetCashProvidedByUsedInOperatingActivities",
+    )
+)
+
 PeriodKey = tuple[str, str, str, date | None, date]
 
 
@@ -231,6 +243,8 @@ def derive_q4(periods: Iterable[PeriodFacts]) -> list[DerivedQ4 | Q4Gap]:
         raise ValueError("per-share items are never derived")
     if len({(p.taxonomy, p.tag, p.unit) for p in ps}) > 1:
         raise ValueError("derive_q4 needs periods of a single tag and unit")
+    if any((p.taxonomy, p.tag, p.unit) not in ADDITIVE_FACTS for p in ps):
+        raise ValueError("Q4 derivation requires an explicitly supported additive fact")
     by_start: dict[date, list[PeriodFacts]] = defaultdict(list)
     for p in ps:
         assert p.start is not None

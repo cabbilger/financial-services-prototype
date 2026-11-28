@@ -292,3 +292,46 @@ def test_works_offline_after_one_run(harness: Harness) -> None:
     offline = harness.client(recorded_handler(), offline=True, user_agent=None)
     r = get_fact_series(REPLIGEN, "revenue", "USD", "duration", ctx=ToolContext(client=offline))
     assert isinstance(r, Result)
+
+
+def test_selected_provenance_does_not_inherit_other_filing_frame() -> None:
+    from dataclasses import replace
+    from datetime import UTC, datetime
+    from decimal import Decimal
+
+    from edgar_core.factrules import Occurrence, dedup
+    from edgar_core.tools.facts import _point, _prov  # pyright: ignore[reportPrivateUsage]
+
+    older = Occurrence(
+        "us-gaap",
+        "Revenues",
+        "USD",
+        date(2023, 1, 1),
+        date(2023, 12, 31),
+        Decimal(100),
+        "0000000001-24-000001",
+        2023,
+        "FY",
+        "10-K",
+        date(2024, 2, 1),
+        "CY2023",
+        "https://data.sec.gov/example",
+        datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    newer = replace(
+        older, val=Decimal(110), accn="0000000001-25-000001", filed=date(2025, 2, 1), frame=None
+    )
+    [period] = dedup([older, newer])
+    point = _point(period, {}, False)
+    provenance = _prov("0000000001", period.last, point.frame)
+    assert (point.accession, point.frame, provenance.accession, provenance.frame) == (
+        newer.accn,
+        None,
+        newer.accn,
+        None,
+    )
+    assert (
+        point.frame_evidence_accession,
+        point.frame_evidence_frame,
+        point.frame_evidence_value,
+    ) == (older.accn, "CY2023", Decimal(100))

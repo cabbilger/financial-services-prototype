@@ -349,3 +349,12 @@ def test_q4_identity(annual: int, nine: int) -> None:
     [d] = derive_q4(dedup(year(date(2023, 1, 1), date(2023, 12, 31), annual, nine)))
     assert isinstance(d, DerivedQ4)
     assert d.value + d.components[0].last.val == d.annual.last.val
+
+
+def test_q4_rejects_non_additive_and_unknown_duration_facts() -> None:
+    for tag, unit in [
+        ("WeightedAverageNumberOfSharesOutstandingBasic", "shares"),
+        ("UnknownMeasure", "USD"),
+    ]:
+        with pytest.raises(ValueError, match="explicitly supported additive"):
+            derive_q4(dedup([occ(*FY23, 100, tag=tag, unit=unit)]))

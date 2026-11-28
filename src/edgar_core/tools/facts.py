@@ -13,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from edgar_core.factrules import (
+    ADDITIVE_FACTS,
     DerivedQ4,
     DurationClass,
     Occurrence,
@@ -88,7 +89,10 @@ class FactPoint(BaseModel):
     accession: str | None = Field(description="Last-reported filing; None for derived points.")
     form: str | None
     filed: date | None
-    frame: str | None = Field(description="SEC frame carried by an occurrence of this period.")
+    frame: str | None = Field(description="SEC frame on the selected occurrence, if present.")
+    frame_evidence_accession: str | None = None
+    frame_evidence_frame: str | None = None
+    frame_evidence_value: Decimal | None = None
     first_reported_value: Decimal | None
     first_reported_accession: str | None
     first_reported_filed: date | None
@@ -195,7 +199,10 @@ def _point(p: PeriodFacts, alternatives: dict[str, Decimal], tag_conflict: bool)
         accession=p.last.accn,
         form=p.last.form,
         filed=p.last.filed,
-        frame=framed.frame if framed else None,
+        frame=p.last.frame,
+        frame_evidence_accession=framed.accn if framed else None,
+        frame_evidence_frame=framed.frame if framed else None,
+        frame_evidence_value=framed.val if framed else None,
         first_reported_value=p.first.val,
         first_reported_accession=p.first.accn,
         first_reported_filed=p.first.filed,
@@ -258,6 +265,12 @@ def get_fact_series(
         return NotFound(
             reason=f"Per-share items ({cunit}) are never derived: a Q4 per-share value is not "
             "annual minus nine months (share counts differ by period)",
+            urls_consulted=[],
+        )
+
+    if derive_q4 and any((taxonomy, tag, cunit) not in ADDITIVE_FACTS for tag in tags):
+        return NotFound(
+            reason="Q4 derivation requires an explicitly supported additive fact",
             urls_consulted=[],
         )
 
