@@ -12,6 +12,14 @@ Until 1.0.0, minor versions may include breaking changes.
 - Phase 1B fixtures: full-text search, frames, company concept, restatement filers (Repligen,
   Axon, ADM), bank and insurer submissions, 10-K/8-K documents and Form D/C XML, with tests
   pinning the EDGAR behavior they show and an inventory in `docs/fixtures.md`.
+- `urls.normalize_frame_unit`; `full_text_search_url(offset=...)` for paging.
+
+### Changed
+- Frames URLs accept `USD/shares` as well as `USD-per-shares` and always emit `USD-per-shares`
+  (the only form EDGAR serves).
+- Full-text search URLs require both a start and an end date or neither (EDGAR silently ignores
+  a one-sided range); spaces are encoded as `%20` and commas kept literal, matching recorded
+  requests.
 
 ## [0.1.0] - 2026-11-28
 

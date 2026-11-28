@@ -156,12 +156,41 @@ def test_frames_bad_period(period: str) -> None:
         urls.frames_url("us-gaap", "Revenues", "USD", period)
 
 
-def test_frames_unit_with_slash_rejected() -> None:
-    with pytest.raises(IdentifierError, match="USD-per-shares"):
-        urls.frames_url("us-gaap", "EarningsPerShareBasic", "USD/shares", "CY2024")
-    assert "USD-per-shares" in urls.frames_url(
-        "us-gaap", "EarningsPerShareBasic", "USD-per-shares", "CY2024"
+@pytest.mark.parametrize(
+    ("unit", "expected"),
+    [
+        ("USD", "USD"),
+        ("shares", "shares"),
+        ("pure", "pure"),
+        ("USD/shares", "USD-per-shares"),
+        (" USD / shares ", "USD-per-shares"),
+        ("USD-per-shares", "USD-per-shares"),
+        ("EUR/shares", "EUR-per-shares"),
+    ],
+)
+def test_frame_unit_normalized(unit: str, expected: str) -> None:
+    assert urls.normalize_frame_unit(unit) == expected
+    assert f"/{expected}/CY2024.json" in urls.frames_url(
+        "us-gaap", "EarningsPerShareBasic", unit, "CY2024"
     )
+
+
+@pytest.mark.parametrize(
+    "unit", ["", "USD/shares/x", "USD//shares", "USD%2Fshares", "USD-per-", "a b", "../x"]
+)
+def test_frame_unit_rejected(unit: str) -> None:
+    with pytest.raises(IdentifierError):
+        urls.normalize_frame_unit(unit)
+
+
+unit_part = st.from_regex(r"[A-Za-z0-9_]{1,8}", fullmatch=True)
+
+
+@given(unit_part, unit_part)
+def test_frame_unit_forms_are_equivalent(num: str, den: str) -> None:
+    url_form = urls.normalize_frame_unit(f"{num}/{den}")
+    assert url_form == f"{num}-per-{den}"
+    assert urls.normalize_frame_unit(url_form) == url_form  # idempotent
 
 
 def test_filing_archive() -> None:
@@ -182,20 +211,24 @@ def test_full_text_search() -> None:
         start=date(2024, 1, 1),
         end=date(2024, 12, 31),
         cik=320193,
+        offset=200,
     )
     parts = urlsplit(url)
     assert f"{parts.scheme}://{parts.netloc}{parts.path}" == (
         "https://efts.sec.gov/LATEST/search-index"
     )
-    q = parse_qs(parts.query)
-    assert q == {
+    assert parse_qs(parts.query) == {
         "q": ['"going concern"'],
         "forms": ["10-K,10-Q"],
         "dateRange": ["custom"],
         "startdt": ["2024-01-01"],
         "enddt": ["2024-12-31"],
         "ciks": ["0000320193"],
+        "from": ["200"],
     }
+    assert "%20" in url
+    assert "+" not in url
+    assert "10-K,10-Q" in url  # literal comma, as recorded
 
 
 def test_full_text_search_minimal_and_invalid() -> None:
@@ -204,5 +237,28 @@ def test_full_text_search_minimal_and_invalid() -> None:
     )
     with pytest.raises(IdentifierError):
         urls.full_text_search_url("  ")
-    with pytest.raises(IdentifierError):
+    with pytest.raises(IdentifierError, match="after"):
         urls.full_text_search_url("x", start=date(2024, 2, 1), end=date(2024, 1, 1))
+
+
+def test_full_text_search_rejects_start_only() -> None:
+    """EDGAR silently ignores a one-sided range (fts_item402_8k_startdt_only.json)."""
+    with pytest.raises(IdentifierError, match="both start and end"):
+        urls.full_text_search_url("x", start=date(2024, 1, 1))
+
+
+def test_full_text_search_rejects_end_only() -> None:
+    with pytest.raises(IdentifierError, match="both start and end"):
+        urls.full_text_search_url("x", end=date(2024, 12, 31))
+
+
+@pytest.mark.parametrize("offset", [-1, 10_000])
+def test_full_text_search_offset_bounds(offset: int) -> None:
+    with pytest.raises(IdentifierError, match="offset"):
+        urls.full_text_search_url("x", offset=offset)
+
+
+def test_full_text_search_always_pads_cik() -> None:
+    """Unpadded CIKs silently match nothing (fts_item402_ciks_unpadded.json)."""
+    assert "ciks=0000730272" in urls.full_text_search_url("x", cik="730272")
+    assert "ciks=0000730272" in urls.full_text_search_url("x", cik=730272)
