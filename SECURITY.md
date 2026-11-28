@@ -4,8 +4,33 @@ Rules for this repository and how each is enforced. "Test" means a check in
 `tests/unit/` that runs in CI on every push and pull request.
 
 ## Reporting
-This is a private repository. Report a suspected vulnerability to the maintainer directly
-through a private GitHub security advisory. Do not open a public issue.
+Report a suspected vulnerability privately via **Security → Report a vulnerability** (GitHub
+private vulnerability reporting is enabled). Do not open a public issue.
+
+## Repository settings (configured 2026-11-28; verify with `gh api`)
+- **Visibility:** public. Public data only, and the full-history secret scan was clean before
+  the switch.
+- **Ruleset `main protection`** on the default branch, with no bypass actors:
+  - pull request required, review threads resolved;
+  - required checks `check` (CI), `analyze (python)` and `analyze (actions)` (CodeQL), and the
+    branch must be up to date;
+  - signed commits required, linear history, no force push, no deletion.
+  
+  Merge methods: squash or rebase. Merge commits are disabled and auto-merge is off. GitHub
+  signs squash merges, so squash is the default.
+- **Ruleset `release tags immutable`:** `v*` tags can't be moved or deleted.
+- **Secret scanning and push protection:** on. Non-provider patterns and validity checks need
+  paid GitHub Secret Protection and are off.
+- **Dependabot alerts and security updates:** on.
+
+## Code scanning, Scorecard, SBOM, provenance
+| Control | Where | Verify |
+|---|---|---|
+| CodeQL (`python`, `actions`, `security-extended`) on push, PR and weekly | `.github/workflows/codeql.yml` | Security → Code scanning |
+| OpenSSF Scorecard, published, with SARIF uploaded | `.github/workflows/scorecard.yml` | README badge; `https://api.scorecard.dev/projects/github.com/cabbilger/financial-services-prototype` |
+| CycloneDX 1.5 SBOM, checksums and build-provenance attestation for each `v*` release; Sigstore bundle attached as `.intoto.jsonl` | `.github/workflows/release.yml` | `gh attestation verify <file> --repo cabbilger/financial-services-prototype` |
+| Action pins match their release tags | `scripts/verify_action_pins.py` (CI) | CI step log |
+| Per-job permissions limited to an allowlist | `test_job_permissions_allowlisted` | CI |
 
 ## Dependencies
 | Rule | Enforced by |
