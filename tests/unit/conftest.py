@@ -103,21 +103,23 @@ def fixture_bytes(name: str) -> bytes:
 
 
 def recorded_handler() -> Handler:
-    """Serve every recorded fixture at the URL it was recorded from (per its .meta.json); 404
-    otherwise. Lets the real client stack run end to end against real EDGAR responses."""
+    """Serve every recorded fixture at the URL it was recorded from (per its .meta.json), with
+    its recorded status (200, or 404 for recorded absences); 404 for anything unrecorded.
+    Lets the real client stack run end to end against real EDGAR responses."""
     import json
 
-    by_url: dict[str, Path] = {}
+    by_url: dict[str, tuple[Path, int]] = {}
     for meta in FIXTURES.glob("*.meta.json"):
-        url = json.loads(meta.read_text(encoding="utf-8"))["url"]
-        by_url[url] = meta.with_name(meta.name.removesuffix(".meta.json"))
+        m = json.loads(meta.read_text(encoding="utf-8"))
+        by_url[m["url"]] = (meta.with_name(meta.name.removesuffix(".meta.json")), m["status"])
 
     def handler(request: httpx.Request) -> httpx.Response:
-        path = by_url.get(str(request.url))
-        if path is None:
+        found = by_url.get(str(request.url))
+        if found is None:
             return httpx.Response(404)
+        path, status = found  # recorded 404s are served as 404
         return httpx.Response(
-            200, content=path.read_bytes(), headers={"Content-Type": "application/json"}
+            status, content=path.read_bytes(), headers={"Content-Type": "application/json"}
         )
 
     return handler

@@ -32,7 +32,9 @@ def test_every_fixture_has_matching_provenance_sidecar() -> None:
     for p in data_files:
         meta = load_fixture_meta(p)
         assert meta.url.startswith("https://")
-        assert meta.status == 200
+        assert meta.status in (200, 404), p.name
+        if meta.status == 404:
+            assert meta.size == 0, p.name  # recorded absence: empty body
         assert meta.sha256 == hashlib.sha256(p.read_bytes()).hexdigest(), p.name
 
 
