@@ -1,0 +1,132 @@
+# Security
+
+Rules for this repository and how each is enforced. "Test" means a check in
+`tests/unit/` that runs in CI on every push and pull request.
+
+## Reporting
+This is a private repository. Report a suspected vulnerability to the maintainer directly
+through a private GitHub security advisory. Do not open a public issue.
+
+## Dependencies
+| Rule | Enforced by |
+|---|---|
+| `uv.lock` is committed, all packages come from `https://pypi.org/simple`, with sha256 hashes | `test_lockfile_committed_and_only_pypi`; CI `uv lock --check` |
+| CI installs only from the lockfile | CI `uv sync --locked`, `UV_LOCKED=1` |
+| Direct dependencies and the build backend are pinned with `==` | `test_direct_dependencies_pinned_exactly` |
+| 7-day cooldown: uv never resolves a distribution uploaded in the last 7 days | `[tool.uv] exclude-newer = "7 days"`; `test_uv_cooldown_and_no_build` |
+| Ask the maintainer before adding any dependency | review; CLAUDE.md rule 9 |
+| Known vulnerabilities are checked on every CI run | CI step `pip-audit==2.10.1` against the exported, hashed lockfile |
+
+**Direct dependencies, each checked against its official project (typosquat check, 2026-11-28):**
+
+| Package | Official source |
+|---|---|
+| httpx | encode/httpx |
+| pydantic | pydantic/pydantic |
+| duckdb | duckdb/duckdb-python |
+| typer | fastapi/typer |
+| lxml | lxml.de |
+| selectolax | rushter/selectolax |
+| pytest | pytest-dev |
+| hypothesis | HypothesisWorks |
+| ruff | astral-sh |
+| pyright | RobertCraigie/pyright-python (the standard PyPI wrapper for Microsoft's pyright) |
+| PyYAML | yaml/pyyaml |
+| types-PyYAML | python/typeshed |
+| uv_build | astral-sh |
+
+Repeat the check for any new dependency.
+
+### Install scripts
+No dependency runs code at install time:
+- Every locked package installs from a prebuilt wheel (`test_lockfile_committed_and_only_pypi`).
+- `[tool.uv] no-build = true` makes uv refuse to build any third-party source distribution.
+- The only build that runs is this project's own code, built by `uv_build` (Astral, pinned).
+- `pyright` needs Node.js. `pyright[nodejs]` supplies it from `nodejs-wheel-binaries`, which is
+  locked and hashed. CI sets `PYRIGHT_PYTHON_GLOBAL_NODE=0` so pyright cannot fall back to its
+  `nodeenv` path, which would download Node.js from nodejs.org at run time without a hash check.
+
+## Update policy
+- **Repository settings:** Dependabot alerts and Dependabot security updates are enabled
+  (2026-11-28).
+- **`.github/dependabot.yml`:** weekly version updates for `uv` and `github-actions`, with
+  `cooldown: default-days: 7` (`test_dependabot_cooldown_and_ecosystems`). GitHub does not apply
+  the cooldown to security updates; those arrive promptly by design.
+- **No auto-merge:** the repository's `allow_auto_merge` setting is off. Every dependency PR is
+  reviewed and merged by a person after CI passes.
+
+## GitHub Actions
+- Every `uses:` is pinned to a full 40-character commit SHA, with the version in a comment
+  (`test_actions_pinned_to_full_sha`).
+- Top-level `permissions: contents: read`. The repository default is also `read`
+  (`test_least_privilege_and_safe_triggers`).
+- Triggers are limited to `push`, `pull_request`, `workflow_dispatch` and `schedule`. Never
+  `pull_request_target` or `workflow_run`, which run untrusted PR code with a privileged token.
+- No secrets are used in CI (the same test). CI never calls the SEC (`EDGAR_OFFLINE=1`,
+  `EDGAR_LIVE_TESTS=0`, plus the unit-test network guard).
+- `actions/checkout` runs with `persist-credentials: false`
+  (`test_checkout_does_not_persist_credentials`).
+- `setup-uv` pins the uv version and disables caching, to avoid cache poisoning.
+
+## Secrets
+- A full-history scan on 2026-11-28 found no secrets and no personal email addresses. Commits
+  use a GitHub noreply address.
+- Secrets live only in environment variables. Later, for the public site, they go in
+  Cloudflare Worker secrets (`wrangler secret put`). They are never placed in source code,
+  never in `wrangler.toml` `[vars]`, and never in a browser bundle.
+- `.env*` (except `.env.example`), `.dev.vars*`, `.wrangler/`, key files and credential files
+  are gitignored (`test_secret_files_are_gitignored`, `test_no_secret_like_files_tracked`).
+- `SEC_USER_AGENT` contains a contact email. It is read from the environment, never written to
+  files or logs, and is sent only to SEC hosts (see Network egress).
+
+## Workbench: agent tools and untrusted data
+### Network egress
+- `EdgarClient` contacts only `www.sec.gov`, `data.sec.gov` and `efts.sec.gov`. URLs must be
+  https on the default port, with no credentials in them. It issues GET requests only.
+- The host check runs before the cache lookup and again on every redirect hop, so no tool can
+  send data, or the User-Agent, to an arbitrary URL. This includes tools that take a
+  model-supplied URL, such as `get_document_text`. Tests: `tests/unit/test_http_allowlist.py`.
+- Adding a host to `ALLOWED_HOSTS` is a security decision and requires review.
+
+### Read-only tools
+Every agent tool only reads: HTTP GET through `EdgarClient`, or the sandboxed ledger
+connection. Commands that write (`record-fixture`, `ledger init`, the future `load`) are
+CLI-only, run by the operator, and are never exposed as agent tools.
+
+### Ledger SQL (`query_ledger`)
+`connect_read_only()` opens DuckDB with:
+- `read_only=True`
+- `enable_external_access=false`
+- extension autoload, autoinstall and community extensions off
+- `lock_configuration=true`
+
+`read_only` alone is not enough: without the other settings, SQL can read host files, write
+files with `COPY … TO`, install extensions and make HTTP requests. Tests in
+`tests/unit/test_ledger_sandbox.py` prove that `read_csv('/etc/passwd')`, reads of an existing
+host file, HTTP/S3 reads, `COPY TO`, `ATTACH`, `INSTALL`/`LOAD`, `SET`/`RESET` of these options,
+and database writes are all refused. `query_ledger` (Phase 1B) must use only this connection.
+
+### Filing text is untrusted input
+EDGAR documents are written by third parties and may contain text aimed at the agent
+(prompt injection), malformed markup or hostile XML.
+- Treat document text as data, never as instructions. When `get_document_text` and
+  `search_full_text` are implemented (Phase 1B), their outputs must label the text as untrusted.
+  No tool output can choose a URL outside the allowlist or trigger a write.
+- Parse XML (Form D / Form C) with
+  `lxml.etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=False)` and parse
+  HTML with selectolax. Never evaluate content from a filing.
+- Fixture names, CIKs, accession numbers and URL path parts are validated before use
+  (`urls.py`, `fixtures.py`).
+
+## Public replay site (later phase; requirements)
+The site serves only recorded runs. When it exists, a stress test must confirm these headers on
+every response, and CI or a post-deploy check must assert them:
+- `Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none';
+  base-uri 'none'; frame-ancestors 'none'` (no `unsafe-inline` or `unsafe-eval`)
+- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: no-referrer` (or `strict-origin-when-cross-origin`)
+- No third-party scripts, fonts, analytics or CDNs: everything is self-hosted. Live model calls
+  stay behind the owner-controlled switch, with keys held only in Worker secrets.
+
+There is no web surface yet, so these checks are recorded here but not yet run.
