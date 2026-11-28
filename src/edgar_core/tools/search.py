@@ -23,14 +23,28 @@ class SearchHit(BaseModel):
     cik: str
     entity_name: str | None
     form: str | None
+    base_form: str | None = Field(description="Form without '/A', as in list_filings.")
+    is_amendment: bool = Field(
+        description="True for '/A' forms. EDGAR's form filter also matches amendments."
+    )
     filing_date: date | None
     document_url: str
 
 
 class SearchFullTextOutput(BaseModel):
+    """Decisions recorded in docs/phase1b-decisions.md (step 7): report total hits versus hits
+    returned, and flag truncation at EDGAR's 10,000-hit cap."""
+
     query: str
     hits: list[SearchHit]
-    total_hits: int | None
+    total_hits: int = Field(description="Total hits EDGAR reports (at most 10,000).")
+    total_is_lower_bound: bool = Field(
+        description="True when EDGAR reports relation 'gte': the true total may be larger."
+    )
+    returned: int = Field(description="Number of hits in this result.")
+    truncated: bool = Field(
+        description="True when returned < total_hits, or the total is capped at 10,000."
+    )
 
 
 def search_full_text(
