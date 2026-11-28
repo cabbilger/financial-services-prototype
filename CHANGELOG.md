@@ -8,6 +8,8 @@ Until 1.0.0, minor versions may include breaking changes.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28
+
 ### Added
 - HTTP client for SEC EDGAR:
   - declared User-Agent required;
@@ -38,4 +40,5 @@ Until 1.0.0, minor versions may include breaking changes.
 - `main` protected by a ruleset (pull requests, required checks, signed commits, linear
   history); release tags immutable; secret scanning with push protection.
 
-[Unreleased]: https://github.com/cabbilger/financial-services-prototype/commits/main
+[Unreleased]: https://github.com/cabbilger/financial-services-prototype/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/cabbilger/financial-services-prototype/releases/tag/v0.1.0

@@ -9,8 +9,9 @@ A library and CLI for retrieving SEC EDGAR data in which every returned value ca
 
 ## Status
 Early development: Phase 1A (scaffolding) of [SPEC.md](SPEC.md). `edgar resolve` works end to
-end; the other tools and commands are typed stubs that report "not implemented yet". There is no
-published release yet. Interfaces may change.
+end; the other tools and commands are typed stubs that report "not implemented yet". The first
+release is [v0.1.0](https://github.com/cabbilger/financial-services-prototype/releases/tag/v0.1.0).
+Interfaces may change before 1.0.
 
 ## What it does
 `edgar_core` fetches public data from SEC EDGAR: the ticker maps, submissions, XBRL company
@@ -74,11 +75,10 @@ test that enforces each one, are in [SECURITY.md](SECURITY.md), with the reasoni
 
 The [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cabbilger/financial-services-prototype)
 should be read in context: this is a new, single-maintainer repository, so checks such as
-Code-Review, Contributors and Maintained score low for structural reasons. Release-related
-checks have no data until a first release exists.
+Code-Review, Contributors and Maintained score low for structural reasons.
 
 ## Verifying a release
-Each `v*` release (none yet) is built in CI and publishes the package, a CycloneDX SBOM
+Each `v*` release is built in CI and publishes the package, a CycloneDX SBOM
 (`edgar-core.cdx.json`), `SHA256SUMS` and a build-provenance attestation. To verify a
 downloaded file:
 ```sh
