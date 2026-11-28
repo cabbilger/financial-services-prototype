@@ -26,6 +26,7 @@ class GoldenValue(BaseModel):
     period_start: date | None
     period_end: date
     expected_value: Decimal
+    source_accession: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
     source_document_url: str = Field(pattern=r"^https://www\.sec\.gov/Archives/")
     page_or_section: str = Field(min_length=1)
     verified_by: str = Field(min_length=1)
