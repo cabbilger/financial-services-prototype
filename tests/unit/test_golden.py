@@ -78,8 +78,5 @@ def test_golden_engine_values_and_accessions(harness: Harness) -> None:
         ]
         assert len(matches) == 1
         point = matches[0]
-        observed = {
-            (point.first_reported_value, point.first_reported_accession),
-            (point.value, point.accession),
-        }
+        observed = {(occ.value, occ.accession) for occ in point.reported_occurrences}
         assert (golden.expected_value, golden.source_accession) in observed

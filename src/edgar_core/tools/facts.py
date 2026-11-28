@@ -111,6 +111,10 @@ class FactPoint(BaseModel):
     derived: bool = Field(description="True for computed values (derived Q4).")
     derivation: str | None = Field(description="How a derived value was computed.")
     components: list[ComponentRef] = Field(description="Inputs of a derived value.")
+    reported_occurrences: list[ComponentRef] = Field(
+        default_factory=list[ComponentRef],
+        description="Reported values with their filing accessions.",
+    )
 
 
 class Q4GapOut(BaseModel):
@@ -215,6 +219,10 @@ def _point(p: PeriodFacts, alternatives: dict[str, Decimal], tag_conflict: bool)
         derived=False,
         derivation=None,
         components=[],
+        reported_occurrences=[
+            ComponentRef(period_start=o.start, period_end=o.end, value=o.val, accession=o.accn)
+            for o in p.occurrences
+        ],
     )
 
 
