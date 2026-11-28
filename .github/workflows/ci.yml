@@ -35,6 +35,10 @@ jobs:
           version: "0.13.9"
           python-version: "3.12"
           enable-cache: false
+      - name: Verify action pins match their tags
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --no-project python scripts/verify_action_pins.py
       - run: uv lock --check
       - run: uv sync --locked
       - run: uv run ruff check

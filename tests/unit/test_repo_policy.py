@@ -128,3 +128,52 @@ def test_no_secret_like_files_tracked() -> None:
     ).stdout.splitlines()
     bad = [f for f in files if re.search(r"(^|/)\.env($|\.)|\.dev\.vars|\.(pem|key|p12|pfx)$", f)]
     assert not bad, f"secret-like files tracked: {bad}"
+
+
+# --- per-job permissions, required workflows, provenance ----------------------------------
+
+# The only elevated permissions any job may request, and where.
+ALLOWED_JOB_PERMISSIONS: dict[str, dict[str, set[str]]] = {
+    "ci.yml": {},
+    "codeql.yml": {"security-events": {"write"}},
+    "scorecard.yml": {"security-events": {"write"}, "id-token": {"write"}},
+    "release.yml": {"contents": {"write"}, "id-token": {"write"}, "attestations": {"write"}},
+}
+
+
+@pytest.mark.parametrize("wf", WORKFLOWS, ids=lambda p: p.name)
+def test_job_permissions_allowlisted(wf: Path) -> None:
+    assert wf.name in ALLOWED_JOB_PERMISSIONS, f"new workflow {wf.name}: add it to the allowlist"
+    allowed = ALLOWED_JOB_PERMISSIONS[wf.name]
+    jobs: dict[str, Any] = _yaml(wf)["jobs"]
+    for name, job in jobs.items():
+        perms: Any = job.get("permissions", {})
+        assert isinstance(perms, dict), f"{wf.name}:{name} must use an explicit permissions map"
+        for scope, level in cast("dict[str, str]", perms).items():
+            if level in ("read", "none"):
+                continue
+            assert level in allowed.get(scope, set()), f"{wf.name}:{name} {scope}: {level}"
+
+
+def test_required_security_workflows_present() -> None:
+    names = {p.name for p in WORKFLOWS}
+    assert {"ci.yml", "codeql.yml", "scorecard.yml", "release.yml"} <= names
+    codeql = _yaml(ROOT / ".github" / "workflows" / "codeql.yml")
+    langs = set(codeql["jobs"]["analyze"]["strategy"]["matrix"]["language"])
+    assert {"python", "actions"} <= langs
+    release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "--format cyclonedx" in release
+    assert "actions/attest-build-provenance@" in release
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "scripts/verify_action_pins.py" in ci
+
+
+def test_scorecard_publishes_without_extra_token() -> None:
+    sc = (ROOT / ".github" / "workflows" / "scorecard.yml").read_text(encoding="utf-8")
+    assert "publish_results: true" in sc
+    assert "repo_token" not in sc
+
+
+def test_readme_has_scorecard_badge() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "api.scorecard.dev/projects/github.com/cabbilger/financial-services-prototype" in readme

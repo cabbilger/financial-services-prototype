@@ -48,7 +48,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "DTZ"]
 extend-immutable-calls = ["typer.Argument", "typer.Option"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "scripts"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 venvPath = "."
