@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/frames/us-gaap/InventoryLIFOReserve/USD/CY2023Q4I.json",
+  "retrieved_at": "2026-11-28T17:46:19.205628+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "41dec6fc12708787fa4eefd55afa4c245f0f8a7ced8eb18a02c286a9fb97db3d",
+  "size": 14058
+}

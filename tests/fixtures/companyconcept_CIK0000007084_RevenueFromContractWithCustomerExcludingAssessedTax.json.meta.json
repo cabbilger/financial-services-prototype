@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000007084/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json",
+  "retrieved_at": "2026-11-28T17:46:21.478460+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "233e1ca86fb25fa053b7c25233bb3fc8ad2e3eab6dc8124d0ca7a8ec8c0c7742",
+  "size": 15847
+}

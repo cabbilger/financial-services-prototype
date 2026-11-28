@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/frames/us-gaap/IncomeLossFromDiscontinuedOperationsNetOfTaxPerBasicShare/USD-per-shares/CY2023.json",
+  "retrieved_at": "2026-11-28T17:46:19.264152+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "60673d100afc330a993ec0570ead0dec1d720b6ceabe70b38ce036db377a0d92",
+  "size": 75089
+}

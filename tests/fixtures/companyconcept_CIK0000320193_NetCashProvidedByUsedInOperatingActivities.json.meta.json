@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/NetCashProvidedByUsedInOperatingActivities.json",
+  "retrieved_at": "2026-11-28T17:46:20.109553+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "dc5fd0d432fb22a0b6b244dd8fb5aba0c24b6484b6ab323b43e5bd297fe068b3",
+  "size": 20933
+}

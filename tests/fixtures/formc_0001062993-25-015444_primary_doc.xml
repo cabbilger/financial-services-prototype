@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<edgarSubmission xmlns="http://www.sec.gov/edgar/formc" xmlns:com="http://www.sec.gov/edgar/common">
+  <headerData>
+    <submissionType>C</submissionType>
+    <filerInfo>
+      <filer>
+        <filerCredentials>
+          <filerCik>0001763588</filerCik>
+          <filerCcc>XXXXXXXX</filerCcc>
+        </filerCredentials>
+      </filer>
+      <liveTestFlag>LIVE</liveTestFlag>
+      <flags>
+        <confirmingCopyFlag>false</confirmingCopyFlag>
+        <returnCopyFlag>false</returnCopyFlag>
+        <overrideInternetFlag>false</overrideInternetFlag>
+      </flags>
+    </filerInfo>
+  </headerData>
+  <formData>
+    <issuerInformation>
+      <issuerInfo>
+        <nameOfIssuer>Westbound &amp; Down Brewing, Inc.</nameOfIssuer>
+        <legalStatus>
+          <legalStatusForm>Corporation</legalStatusForm>
+          <jurisdictionOrganization>DE</jurisdictionOrganization>
+          <dateIncorporation>03-01-2018</dateIncorporation>
+        </legalStatus>
+        <issuerAddress>
+          <com:street1>2755 DAGNY WAY, UNIT 101</com:street1>
+          <com:city>LAFAYETTE</com:city>
+          <com:stateOrCountry>CO</com:stateOrCountry>
+          <com:zipCode>80026</com:zipCode>
+        </issuerAddress>
+        <issuerWebsite>www.westboundanddown.com</issuerWebsite>
+      </issuerInfo>
+      <isCoIssuer>Y</isCoIssuer>
+      <coIssuers>
+        <coIssuerInfo>
+          <nameOfCoIssuer>Westbound &amp; Down Brewing CF Investors SPV, LLC</nameOfCoIssuer>
+          <coIssuerLegalStatus>
+            <legalStatusForm>Limited Liability Company</legalStatusForm>
+            <jurisdictionOrganization>DE</jurisdictionOrganization>
+            <dateIncorporation>01-24-2025</dateIncorporation>
+          </coIssuerLegalStatus>
+          <coIssuerAddress>
+            <com:street1>2755 Dagny Way, Unit 101</com:street1>
+            <com:city>Lafayette</com:city>
+            <com:stateOrCountry>CO</com:stateOrCountry>
+            <com:zipCode>80026</com:zipCode>
+          </coIssuerAddress>
+        </coIssuerInfo>
+      </coIssuers>
+      <companyName>DEALMAKER SECURITIES LLC</companyName>
+      <commissionCik>0001872856</commissionCik>
+      <commissionFileNumber>008-70756</commissionFileNumber>
+      <crdNumber>000315324</crdNumber>
+    </issuerInformation>
+    <offeringInformation>
+      <compensationAmount>As compensation for the services provided by DealMaker Securities LLC and its affiliates, the Issuer is required to pay to DealMaker Securities LLC a fee consisting of an eight and one-half percent (8.5%) cash commission.</compensationAmount>
+      <financialInterest>None.</financialInterest>
+      <securityOfferedType>Other</securityOfferedType>
+      <securityOfferedOtherDesc>Class B Common Stock</securityOfferedOtherDesc>
+      <noOfSecurityOffered>4358</noOfSecurityOffered>
+      <price>2.25000</price>
+      <offeringAmount>10001.61</offeringAmount>
+      <overSubscriptionAccepted>Y</overSubscriptionAccepted>
+      <overSubscriptionAllocationType>Other</overSubscriptionAllocationType>
+      <descOverSubscription>At the Company's discretion</descOverSubscription>
+      <maximumOfferingAmount>3765555.68</maximumOfferingAmount>
+      <deadlineDate>04-15-2026</deadlineDate>
+    </offeringInformation>
+    <annualReportDisclosureRequirements>
+      <currentEmployees>142.00</currentEmployees>
+      <totalAssetMostRecentFiscalYear>8560947.00</totalAssetMostRecentFiscalYear>
+      <totalAssetPriorFiscalYear>8013636.00</totalAssetPriorFiscalYear>
+      <cashEquiMostRecentFiscalYear>278358.00</cashEquiMostRecentFiscalYear>
+      <cashEquiPriorFiscalYear>850693.00</cashEquiPriorFiscalYear>
+      <actReceivedMostRecentFiscalYear>246072.00</actReceivedMostRecentFiscalYear>
+      <actReceivedPriorFiscalYear>134821.00</actReceivedPriorFiscalYear>
+      <shortTermDebtMostRecentFiscalYear>1746822.00</shortTermDebtMostRecentFiscalYear>
+      <shortTermDebtPriorFiscalYear>1500478.00</shortTermDebtPriorFiscalYear>
+      <longTermDebtMostRecentFiscalYear>6780288.00</longTermDebtMostRecentFiscalYear>
+      <longTermDebtPriorFiscalYear>5325610.00</longTermDebtPriorFiscalYear>
+      <revenueMostRecentFiscalYear>10327761.00</revenueMostRecentFiscalYear>
+      <revenuePriorFiscalYear>6921332.00</revenuePriorFiscalYear>
+      <costGoodsSoldMostRecentFiscalYear>4522771.00</costGoodsSoldMostRecentFiscalYear>
+      <costGoodsSoldPriorFiscalYear>2730711.00</costGoodsSoldPriorFiscalYear>
+      <taxPaidMostRecentFiscalYear>0.00</taxPaidMostRecentFiscalYear>
+      <taxPaidPriorFiscalYear>0.00</taxPaidPriorFiscalYear>
+      <netIncomeMostRecentFiscalYear>-1337305.00</netIncomeMostRecentFiscalYear>
+      <netIncomePriorFiscalYear>-102053.00</netIncomePriorFiscalYear>
+      <issueJurisdictionSecuritiesOffering>AL</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>AK</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>AZ</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>AR</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>CA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>CO</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>CT</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>DE</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>DC</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>FL</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>GA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>HI</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>ID</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>IL</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>IN</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>IA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>KS</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>KY</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>LA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>ME</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>MD</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>MA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>MI</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>MN</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>MS</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>MO</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>MT</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>NE</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>NV</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>NH</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>NJ</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>NM</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>NY</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>NC</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>ND</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>OH</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>OK</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>OR</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>PA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>PR</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>RI</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>SC</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>SD</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>TN</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>TX</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>UT</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>VT</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>VA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>WA</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>WV</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>WI</issueJurisdictionSecuritiesOffering>
+      <issueJurisdictionSecuritiesOffering>WY</issueJurisdictionSecuritiesOffering>
+    </annualReportDisclosureRequirements>
+    <signatureInfo>
+      <issuerSignature>
+        <issuer>Westbound &amp; Down Brewing, Inc.</issuer>
+        <issuerSignature>/s/Jacob Gardner</issuerSignature>
+        <issuerTitle>Chief Executive Officer</issuerTitle>
+      </issuerSignature>
+      <signaturePersons>
+        <signaturePerson>
+          <personSignature>/s/ Jed MacArthur</personSignature>
+          <personTitle>Director</personTitle>
+          <signatureDate>09-09-2025</signatureDate>
+        </signaturePerson>
+        <signaturePerson>
+          <personSignature>/s/ Daniel Brown</personSignature>
+          <personTitle>Director</personTitle>
+          <signatureDate>09-09-2025</signatureDate>
+        </signaturePerson>
+        <signaturePerson>
+          <personSignature>/s/ Lindsay McFarlane</personSignature>
+          <personTitle>Director</personTitle>
+          <signatureDate>09-09-2025</signatureDate>
+        </signaturePerson>
+      </signaturePersons>
+    </signatureInfo>
+  </formData>
+</edgarSubmission>

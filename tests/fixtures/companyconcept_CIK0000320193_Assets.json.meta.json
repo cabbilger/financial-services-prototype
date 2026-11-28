@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/Assets.json",
+  "retrieved_at": "2026-11-28T17:46:20.288099+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "72602d245bc4962e457a31e1f739aaefe19839dc51883700d9940595e4a39957",
+  "size": 20242
+}

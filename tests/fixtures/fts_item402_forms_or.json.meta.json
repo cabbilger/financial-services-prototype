@@ -1,0 +1,8 @@
+{
+  "url": "https://efts.sec.gov/LATEST/search-index?q=%22Item%204.02%22&ciks=0001131903&forms=8-K,S-1",
+  "retrieved_at": "2026-11-28T17:48:12.602356+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "97e164202a69c8bd7da12889422da5bb75d6b01f057df705671ab59ed963b7d6",
+  "size": 8754
+}
