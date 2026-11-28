@@ -13,7 +13,10 @@ Request flow for `EdgarClient.get(url)`:
    `Accept-Encoding: gzip, deflate`, and `If-None-Match` / `If-Modified-Since` if stale.
 5. 429 / 5xx / transport errors: retry up to `max_retries` times with exponential backoff and
    jitter, or exactly `Retry-After` when the server sends it. Other 4xx: no retry.
-6. 304: mark the cached entry revalidated. 200: store it. Anything else: `EdgarHTTPError`.
+6. 304: mark the cached entry revalidated. 200: store it. 404: store it as a negative entry
+   and raise `EdgarHTTPError(status=404)`; cached 404s are replayed the same way (also
+   offline), so "EDGAR has no such resource" survives replay. Anything else:
+   `EdgarHTTPError`, not cached.
 7. Write one JSON log line per `get` call.
 
 A stale entry is never served when a revalidation fails; the error is raised instead.
@@ -91,11 +94,19 @@ def _check_outgoing(request: httpx.Request) -> None:
 
 
 class EdgarHTTPError(RuntimeError):
-    def __init__(self, url: str, status: int | None, attempts: int, message: str) -> None:
+    def __init__(
+        self,
+        url: str,
+        status: int | None,
+        attempts: int,
+        message: str,
+        cache: CacheStatus | None = None,
+    ) -> None:
         super().__init__(f"{message} (url={url}, status={status}, attempts={attempts})")
         self.url = url
         self.status = status
         self.attempts = attempts
+        self.cache: CacheStatus | None = cache
 
 
 class OfflineCacheMiss(RuntimeError):
@@ -216,6 +227,8 @@ class EdgarClient:
             return resp
         except EdgarHTTPError as exc:
             status, attempts, error = exc.status, exc.attempts, str(exc)
+            if exc.cache is not None:
+                cache_status = exc.cache
             raise
         except Exception as exc:
             error = f"{type(exc).__name__}: {exc}"
@@ -236,6 +249,8 @@ class EdgarClient:
     # -- internals ----------------------------------------------------------
 
     def _from_cache(self, entry: CachedResponse, cache: CacheStatus, attempts: int) -> HttpResponse:
+        if entry.meta.status == 404:
+            raise EdgarHTTPError(entry.meta.url, 404, attempts, "HTTP 404 (cached)", cache=cache)
         return HttpResponse(
             url=entry.meta.url,
             status=entry.meta.status,
@@ -267,7 +282,7 @@ class EdgarClient:
             "User-Agent": self.settings.require_user_agent(),
             "Accept-Encoding": ACCEPT_ENCODING,
         }
-        if entry is not None:
+        if entry is not None and entry.meta.status == 200:
             if entry.meta.etag:
                 headers["If-None-Match"] = entry.meta.etag
             if entry.meta.last_modified:
@@ -323,6 +338,17 @@ class EdgarClient:
                 now=now,
             )
             return self._from_cache(stored, "miss", attempt)
+        if r.status_code == 404:
+            self.cache.put(
+                url,
+                status=404,
+                body=b"",
+                etag=None,
+                last_modified=None,
+                content_type=None,
+                now=now,
+            )
+            raise EdgarHTTPError(url, 404, attempt, "HTTP 404", cache="miss")
         raise EdgarHTTPError(url, r.status_code, attempt, f"HTTP {r.status_code}")
 
 

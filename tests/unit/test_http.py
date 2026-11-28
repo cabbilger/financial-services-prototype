@@ -248,12 +248,48 @@ def test_failed_revalidation_does_not_serve_stale(harness: Harness) -> None:
         client.get(URL)
 
 
-def test_errors_are_not_cached(harness: Harness) -> None:
-    seq = sequence(httpx.Response(404), ok())
+def test_server_errors_are_not_cached(harness: Harness) -> None:
+    seq = sequence(httpx.Response(403), ok())
     client = harness.client(from_sequence(seq))
     with pytest.raises(EdgarHTTPError):
         client.get(URL)
     assert client.get(URL).status == 200
+
+
+def test_404_is_cached_as_negative_entry(harness: Harness) -> None:
+    client = harness.client(from_sequence(sequence(httpx.Response(404), ok())))
+    with pytest.raises(EdgarHTTPError) as first:
+        client.get(URL)
+    assert (first.value.status, first.value.cache) == (404, "miss")
+    harness.clock.advance(60)
+    with pytest.raises(EdgarHTTPError) as second:  # fresh negative entry: no request
+        client.get(URL)
+    assert (second.value.status, second.value.cache, second.value.attempts) == (404, "hit", 0)
+    assert len(harness.requests) == 1
+    assert [r["cache"] for r in harness.logs] == ["miss", "hit"]
+    assert [r["status"] for r in harness.logs] == [404, 404]
+
+
+def test_stale_404_is_refetched_without_validators(harness: Harness) -> None:
+    client = harness.client(
+        from_sequence(sequence(httpx.Response(404), ok(b"now exists"))), cache_freshness_seconds=10
+    )
+    with pytest.raises(EdgarHTTPError):
+        client.get(URL)
+    harness.clock.advance(11)
+    r = client.get(URL)
+    assert (r.status, r.body, r.cache) == (200, b"now exists", "miss")
+    assert "If-None-Match" not in harness.requests[1].headers
+
+
+def test_offline_replays_cached_404(harness: Harness) -> None:
+    with pytest.raises(EdgarHTTPError):
+        harness.client(lambda _: httpx.Response(404)).get(URL)
+    offline = harness.client(lambda _: ok(), offline=True, user_agent=None)
+    with pytest.raises(EdgarHTTPError) as e:
+        offline.get(URL)
+    assert (e.value.status, e.value.cache) == (404, "hit")
+    assert len(harness.requests) == 1
 
 
 # --- Offline mode --------------------------------------------------------------

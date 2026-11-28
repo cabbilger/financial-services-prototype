@@ -2,7 +2,8 @@
 
 Each entry is two files named by sha256(url): `<key>.body` (raw decoded bytes) and
 `<key>.json` (metadata). The metadata file is written last, atomically, so its presence marks a
-complete entry. Only 200 responses are cached.
+complete entry. Only 200 responses and 404s are cached; a 404 is a negative entry with an
+empty body, so that a resource EDGAR does not have is also replayable offline.
 
 Times:
 - `fetched_at`: when the body was downloaded.
