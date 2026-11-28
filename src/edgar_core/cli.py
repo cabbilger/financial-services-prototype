@@ -99,10 +99,20 @@ def record_fixture_cmd(
         Path, typer.Option("--dir", help="Fixture directory.")
     ] = DEFAULT_FIXTURE_DIR,
     force: Annotated[bool, typer.Option("--force", help="Overwrite an existing fixture.")] = False,
+    allow_404: Annotated[
+        bool, typer.Option("--allow-404", help="Record a 404 as evidence (empty body).")
+    ] = False,
 ) -> None:
     """Fetch a URL live (with full compliance) and save it as a test fixture. Manual use only."""
     try:
-        path = record_fixture(url, name, settings=_settings(), directory=directory, overwrite=force)
+        path = record_fixture(
+            url,
+            name,
+            settings=_settings(),
+            directory=directory,
+            overwrite=force,
+            allow_not_found=allow_404,
+        )
     except _EXPECTED_ERRORS as exc:
         raise _fail(exc) from exc
     typer.echo(f"saved {path} ({path.stat().st_size} bytes)")

@@ -28,6 +28,10 @@ in SEC behavior.
 - **Offerings, approved by the maintainer:** Form D from Barti Software (1956091) and Smith
   Micro Software (948708), and Form C from Westbound & Down Brewing (1763588). Each has
   `primary_doc.xml`; Form C PDFs are not fetched.
+- **Recorded absences:** company-concept URLs for revenue tags a company never used, recorded
+  with `edgar record-fixture --allow-404`: an empty body with `status: 404` in the sidecar.
+  Apple, by contrast, does report `Revenues` and `SalesRevenueNet` (pre-2018), which are
+  recorded as normal fixtures.
 - **Full-text search:** recorded to pin down the undocumented parameters (below).
 - **Frames:** an annual duration, a quarterly duration, an instant (`…Q4I`) and a per-share
   frame (`USD-per-shares`).
@@ -45,6 +49,7 @@ in SEC behavior.
 | Annual frames include 52/53-week years (for example start 2022-12-26) | `frames_ResearchAndDevelopment…_CY2023.json` |
 | 10-Q cash-flow facts are year-to-date (Q3 spans about 270 days) | `companyconcept_CIK0000320193_NetCashProvidedByUsedInOperatingActivities.json` |
 | Each 10-K item heading appears twice: in the table of contents and in the body | `doc_0000320193-26-000026_aapl-20260926.htm` |
+| Company concept answers 404 for a tag the company never used (same as a nonexistent tag) | the seven `companyconcept_*` fixtures with `status: 404` |
 
 Not covered yet: a 10-Q document. The available ones are about 1 MB or more, so one will be
 chosen in Phase 1B step 6 when section extraction needs it.
@@ -100,15 +105,24 @@ chosen in Phase 1B step 6 when section extraction needs it.
 | Fixture | Bytes | Source | Recorded |
 |---|---:|---|---|
 | `companyconcept_CIK0000007084_RevenueFromContractWithCustomerExcludingAssessedTax.json` | 15,847 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000007084/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json | 2026-11-28 |
+| `companyconcept_CIK0000007084_RevenueFromContractWithCustomerIncludingAssessedTax.json` | 0 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000007084/us-gaap/RevenueFromContractWithCustomerIncludingAssessedTax.json | 2026-11-28 |
 | `companyconcept_CIK0000007084_Revenues.json` | 54,216 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000007084/us-gaap/Revenues.json | 2026-11-28 |
+| `companyconcept_CIK0000007084_SalesRevenueNet.json` | 0 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000007084/us-gaap/SalesRevenueNet.json | 2026-11-28 |
 | `companyconcept_CIK0000320193_Assets.json` | 20,242 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/Assets.json | 2026-11-28 |
 | `companyconcept_CIK0000320193_EarningsPerShareBasic.json` | 48,974 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/EarningsPerShareBasic.json | 2026-11-28 |
 | `companyconcept_CIK0000320193_NetCashProvidedByUsedInOperatingActivities.json` | 20,933 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/NetCashProvidedByUsedInOperatingActivities.json | 2026-11-28 |
 | `companyconcept_CIK0000320193_RevenueFromContractWithCustomerExcludingAssessedTax.json` | 18,811 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json | 2026-11-28 |
+| `companyconcept_CIK0000320193_RevenueFromContractWithCustomerIncludingAssessedTax.json` | 0 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/RevenueFromContractWithCustomerIncludingAssessedTax.json | 2026-11-28 |
+| `companyconcept_CIK0000320193_Revenues.json` | 2,252 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/Revenues.json | 2026-11-28 |
+| `companyconcept_CIK0000320193_SalesRevenueNet.json` | 31,766 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/SalesRevenueNet.json | 2026-11-28 |
+| `companyconcept_CIK0000730272_RevenueFromContractWithCustomerExcludingAssessedTax.json` | 0 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000730272/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json | 2026-11-28 |
 | `companyconcept_CIK0000730272_RevenueFromContractWithCustomerIncludingAssessedTax.json` | 23,866 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000730272/us-gaap/RevenueFromContractWithCustomerIncludingAssessedTax.json | 2026-11-28 |
 | `companyconcept_CIK0000730272_Revenues.json` | 19,631 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000730272/us-gaap/Revenues.json | 2026-11-28 |
+| `companyconcept_CIK0000730272_SalesRevenueNet.json` | 0 | https://data.sec.gov/api/xbrl/companyconcept/CIK0000730272/us-gaap/SalesRevenueNet.json | 2026-11-28 |
 | `companyconcept_CIK0001069183_LiabilitiesCurrent.json` | 18,147 | https://data.sec.gov/api/xbrl/companyconcept/CIK0001069183/us-gaap/LiabilitiesCurrent.json | 2026-11-28 |
 | `companyconcept_CIK0001069183_RevenueFromContractWithCustomerExcludingAssessedTax.json` | 23,340 | https://data.sec.gov/api/xbrl/companyconcept/CIK0001069183/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json | 2026-11-28 |
+| `companyconcept_CIK0001069183_RevenueFromContractWithCustomerIncludingAssessedTax.json` | 0 | https://data.sec.gov/api/xbrl/companyconcept/CIK0001069183/us-gaap/RevenueFromContractWithCustomerIncludingAssessedTax.json | 2026-11-28 |
+| `companyconcept_CIK0001069183_Revenues.json` | 0 | https://data.sec.gov/api/xbrl/companyconcept/CIK0001069183/us-gaap/Revenues.json | 2026-11-28 |
 | `companyconcept_CIK0001069183_SalesRevenueNet.json` | 12,865 | https://data.sec.gov/api/xbrl/companyconcept/CIK0001069183/us-gaap/SalesRevenueNet.json | 2026-11-28 |
 
 ### Frames
@@ -152,4 +166,4 @@ chosen in Phase 1B step 6 when section extraction needs it.
 | `formd_0000948708-25-000018_primary_doc.xml` | 11,504 | https://www.sec.gov/Archives/edgar/data/948708/000094870825000018/primary_doc.xml | 2026-11-28 |
 | `formd_0001956091-25-000005_primary_doc.xml` | 6,642 | https://www.sec.gov/Archives/edgar/data/1956091/000195609125000005/primary_doc.xml | 2026-11-28 |
 
-Total: 56 fixtures, 6,077,066 bytes.
+Total: 65 fixtures, 6,111,084 bytes.

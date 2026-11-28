@@ -48,6 +48,7 @@ get(url)
  │
  ├─ 304 → mark entry revalidated (cache="revalidated"); body from cache
  ├─ 200 → store body + validators (cache="miss")
+ ├─ 404 → store a negative entry, raise EdgarHTTPError(404); replayed the same way, also offline
  ├─ other → EdgarHTTPError (no retry on 4xx other than 429); never falls back to a stale entry
  │
  └─ finally: one JSON log line {ts, url, status, cache, attempts, duration_ms[, error]}
@@ -62,7 +63,8 @@ stricter rate is configured later, the stricter rate wins.
 ### Cache
 Each entry is two files named by `sha256(url)`: `<key>.body` and `<key>.json`. The metadata
 file is written last and atomically, so a half-written entry is never read. Only 200 responses
-are cached. `validated_at` (the last download or 304) drives freshness and becomes
+and 404s are cached. A 404 is kept as a negative entry so that "EDGAR has no such resource"
+(for example a tag a company never used) replays offline too. `validated_at` (the last download or 304) drives freshness and becomes
 `retrieved_at` in provenance, so offline answers report when the data was actually fetched.
 
 ## Results and provenance

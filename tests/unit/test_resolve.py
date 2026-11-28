@@ -149,6 +149,7 @@ def test_registry_lists_all_nine_tools() -> None:
         "resolve_entity",
         "list_filings",
         "get_filing",
+        "get_fact_series",
     ]
 
 
