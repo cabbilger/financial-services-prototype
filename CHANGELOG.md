@@ -8,6 +8,11 @@ Until 1.0.0, minor versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Phase 1B fixtures: full-text search, frames, company concept, restatement filers (Repligen,
+  Axon, ADM), bank and insurer submissions, 10-K/8-K documents and Form D/C XML, with tests
+  pinning the EDGAR behavior they show and an inventory in `docs/fixtures.md`.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
