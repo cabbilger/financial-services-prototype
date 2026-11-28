@@ -15,3 +15,17 @@ data/
 *.duckdb.wal
 
 .env
+
+# secrets: never committed (see SECURITY.md)
+.env.*
+!.env.example
+.envrc
+.dev.vars
+.dev.vars.*
+.wrangler/
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials*.json
