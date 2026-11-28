@@ -30,7 +30,7 @@ from edgar_core.tools.search import SearchFullTextInput, SearchFullTextOutput, s
 TOOLS: tuple[ToolSpec, ...] = (
     ToolSpec("resolve_entity", ResolveEntityInput, ResolveEntityOutput, resolve_entity, True),
     ToolSpec("list_filings", ListFilingsInput, ListFilingsOutput, list_filings, True),
-    ToolSpec("get_filing", GetFilingInput, GetFilingOutput, get_filing, False),
+    ToolSpec("get_filing", GetFilingInput, GetFilingOutput, get_filing, True),
     ToolSpec(
         "get_document_text",
         GetDocumentTextInput,

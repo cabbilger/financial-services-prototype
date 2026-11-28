@@ -4,15 +4,20 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from edgar_core.http import EdgarHTTPError, HttpResponse
+from edgar_core.models.filing_index import FilingIndex
 from edgar_core.models.submissions import FilingColumns, Submissions, SubmissionsPage
 from edgar_core.provenance import NotFound, Provenance, Result
 from edgar_core.tools.base import ToolContext
 from edgar_core.urls import (
+    accession_undashed,
+    cik_unpadded,
     filing_directory_url,
+    filing_index_json_url,
     normalize_accession,
     normalize_cik,
     submissions_file_url,
@@ -273,7 +278,76 @@ def list_filings(
     )
 
 
-# --- get_filing (implemented in Phase 1B step 3) -------------------------------------------
+# --- get_filing ---------------------------------------------------------------------------
+
+
+def find_filing(
+    cik: str, accession: str, *, ctx: ToolContext
+) -> tuple[FilingSummary, str, datetime, list[str]] | NotFound:
+    """Find one accession in a CIK's filing history.
+
+    Reads the main submissions file first and the additional pages only as needed, stopping
+    when the accession is found. Returns (filing, source_url, retrieved_at, urls_consulted), or
+    NotFound if the accession is not in the history, or if a page that would have to be read
+    is unavailable (absence is never inferred from a partial history).
+    """
+    padded = normalize_cik(cik)
+    acc = normalize_accession(accession)
+    main_url = submissions_url(padded)
+    consulted = [main_url]
+    try:
+        main = ctx.client.get(main_url)
+    except EdgarHTTPError as exc:
+        if exc.status == 404:
+            return NotFound(
+                reason=f"No EDGAR submissions for CIK {padded}", urls_consulted=consulted
+            )
+        raise
+    subs = Submissions.model_validate_json(main.body)
+    for f in _rows(subs.filings.recent, padded, main.url):
+        if f.accession == acc:
+            return f, main.url, main.retrieved_at, consulted
+    for page in subs.filings.files:
+        url = submissions_file_url(page.name)
+        consulted.append(url)
+        try:
+            resp = ctx.client.get(url)
+        except EdgarHTTPError as exc:
+            if exc.status == 404:
+                return NotFound(
+                    reason=(
+                        f"Accession {acc} is not in the recent filings of CIK {padded}, and "
+                        f"submissions page {page.name} is unavailable, so its absence cannot "
+                        "be confirmed"
+                    ),
+                    urls_consulted=consulted,
+                )
+            raise
+        for f in _rows(SubmissionsPage.model_validate_json(resp.body), padded, resp.url):
+            if f.accession == acc:
+                return f, resp.url, resp.retrieved_at, consulted
+    return NotFound(
+        reason=f"Accession {acc} is not in the filing history of CIK {padded}",
+        urls_consulted=consulted,
+    )
+
+
+DocumentKind = Literal["primary", "full_submission", "index_page", "other"]
+
+
+class FilingDocument(BaseModel):
+    name: str
+    url: str
+    kind: DocumentKind = Field(
+        description="From the file name: the primary document named by the submissions file, "
+        "the complete submission text (<accession>.txt), an EDGAR index page, or other."
+    )
+    doc_type: str | None = Field(
+        description="Known only for the primary document (its form type). The archive "
+        "index.json does not give document types such as EX-99.1."
+    )
+    size_bytes: int | None = Field(description="None when the archive reports no size.")
+    last_modified: str | None = Field(description="As reported, e.g. '2026-11-03 08:05:15'.")
 
 
 class GetFilingInput(BaseModel):
@@ -281,27 +355,113 @@ class GetFilingInput(BaseModel):
     accession: str = Field(description="Accession number, dashed or undashed.")
 
 
-class FilingDocument(BaseModel):
-    name: str
-    url: str
-    doc_type: str | None
-    description: str | None
-    size_bytes: int | None
-
-
 class GetFilingOutput(BaseModel):
     cik: str
     accession: str
-    form: str | None
-    filing_date: date | None
+    form: str
+    base_form: str
+    is_amendment: bool
+    filing_date: date
+    acceptance_datetime: datetime | None
+    report_date: date | None
+    items: list[str]
     directory_url: str
-    documents: list[FilingDocument]
+    index_url: str
+    primary_document_url: str | None
+    documents: list[FilingDocument] = Field(description="In archive order.")
+
+
+def _kind(name: str, accession: str, primary: str | None) -> DocumentKind:
+    if primary is not None and name == primary:
+        return "primary"
+    if name == f"{accession}.txt":
+        return "full_submission"
+    if name in (f"{accession}-index.html", f"{accession}-index-headers.html"):
+        return "index_page"
+    return "other"
 
 
 def get_filing(cik: str, accession: str, *, ctx: ToolContext) -> Result[GetFilingOutput] | NotFound:
     """Get one filing's metadata and the list of documents in its archive directory.
 
-    Use the returned document URLs with get_document_text. Returns NotFound if the accession
-    does not belong to the CIK or the archive directory does not exist.
+    Checks that the accession is in the CIK's filing history, then reads the archive
+    index.json. Each document has a URL and a kind (primary document, complete submission
+    text, index page, other). Use document URLs with get_document_text. Returns NotFound if
+    the accession does not belong to the CIK or the archive directory does not exist.
     """
-    raise NotImplementedError("get_filing is implemented in Phase 1B")
+    padded = normalize_cik(cik)
+    acc = normalize_accession(accession)
+    found = find_filing(padded, acc, ctx=ctx)
+    if isinstance(found, NotFound):
+        return found
+    filing, sub_url, sub_retrieved, consulted = found
+
+    index_url = filing_index_json_url(padded, acc)
+    try:
+        resp = ctx.client.get(index_url)
+    except EdgarHTTPError as exc:
+        if exc.status == 404:
+            return NotFound(
+                reason=f"Archive directory for {acc} under CIK {padded} does not exist",
+                urls_consulted=[*consulted, index_url],
+            )
+        raise
+    index = FilingIndex.model_validate_json(resp.body)
+    expected = f"/Archives/edgar/data/{cik_unpadded(padded)}/{accession_undashed(acc)}"
+    if index.directory.name.rstrip("/") != expected:
+        return NotFound(
+            reason=f"Archive index names {index.directory.name!r}, expected {expected!r}",
+            urls_consulted=[*consulted, index_url],
+        )
+
+    directory = filing_directory_url(padded, acc)
+    docs: list[FilingDocument] = []
+    for item in index.directory.item:
+        kind = _kind(item.name, acc, filing.primary_document)
+        docs.append(
+            FilingDocument(
+                name=item.name,
+                url=directory + item.name,
+                kind=kind,
+                doc_type=filing.form if kind == "primary" else None,
+                size_bytes=int(item.size) if item.size and item.size.isdigit() else None,
+                last_modified=item.last_modified,
+            )
+        )
+    if filing.primary_document and not any(d.kind == "primary" for d in docs):
+        return NotFound(
+            reason=(
+                f"Primary document {filing.primary_document!r} named by the submissions file "
+                f"is not in the archive directory of {acc}"
+            ),
+            urls_consulted=[*consulted, index_url],
+        )
+
+    def prov(url: str, retrieved_at: datetime) -> Provenance:
+        return Provenance(
+            url=url,
+            retrieved_at=retrieved_at,
+            cik=padded,
+            accession=acc,
+            form=filing.form,
+            filed=filing.filing_date,
+        )
+
+    return Result[GetFilingOutput](
+        value=GetFilingOutput(
+            cik=padded,
+            accession=acc,
+            form=filing.form,
+            base_form=filing.base_form,
+            is_amendment=filing.is_amendment,
+            filing_date=filing.filing_date,
+            acceptance_datetime=filing.acceptance_datetime,
+            report_date=filing.report_date,
+            items=filing.items,
+            directory_url=directory,
+            index_url=index_url,
+            primary_document_url=filing.primary_document_url,
+            documents=docs,
+        ),
+        provenance=[prov(sub_url, sub_retrieved), prov(resp.url, resp.retrieved_at)],
+    )

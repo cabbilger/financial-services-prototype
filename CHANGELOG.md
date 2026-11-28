@@ -17,6 +17,8 @@ Until 1.0.0, minor versions may include breaking changes.
   newest first, with acceptance time, `is_amendment`/`base_form` and `include_amendments`
   (default true).
 - `docs/phase1b-decisions.md`; known EDGAR behaviors in `docs/data-integrity.md`.
+- `get_filing`: filing metadata plus every document in the archive directory, each with a
+  URL and kind; checks that the accession belongs to the CIK.
 
 ### Changed
 - Frames URLs accept `USD/shares` as well as `USD-per-shares` and always emit `USD-per-shares`
