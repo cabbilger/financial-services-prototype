@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000730272/us-gaap/Revenues.json",
+  "retrieved_at": "2026-11-28T17:46:20.637724+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "390919f6ebc3438d5da7b33e1081ab77bbb4e45c4a0d45e7507198f752434a14",
+  "size": 19631
+}

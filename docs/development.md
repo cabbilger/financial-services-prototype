@@ -54,6 +54,8 @@ uv run edgar record-fixture https://data.sec.gov/submissions/CIK0000320193.json 
 - The body is saved byte-for-byte, next to a `<name>.meta.json` (URL, `retrieved_at`, status,
   sha256). `test_every_fixture_has_matching_provenance_sidecar` checks the hash.
 - The unit-test helper `recorded_handler()` serves each fixture at the URL it came from.
+- Every fixture, why it exists and the EDGAR behavior it pins are listed in
+  [fixtures.md](fixtures.md).
 - Keep fixtures small: prefer a small filer when a large one isn't needed (for example the
   companyfacts fixture uses CIK 2098707, at 44 KB, not Apple's 3.9 MB).
 

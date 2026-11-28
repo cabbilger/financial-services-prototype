@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/frames/us-gaap/ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost/USD/CY2023.json",
+  "retrieved_at": "2026-11-28T17:46:19.045593+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "74d108ed263b64247f68a5dc240eb20fe3f7f0780cdbb1df8390c13114008b6f",
+  "size": 7011
+}

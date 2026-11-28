@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/frames/us-gaap/Revenues/USD/CY2023Q4.json",
+  "retrieved_at": "2026-11-28T17:46:19.492790+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "f5fdd1f88e2682812a631e532a16031d76b650d1aaed7c44c1c524eba6eedbf5",
+  "size": 78081
+}

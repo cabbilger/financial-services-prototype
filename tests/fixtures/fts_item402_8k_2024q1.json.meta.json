@@ -1,0 +1,8 @@
+{
+  "url": "https://efts.sec.gov/LATEST/search-index?q=%22Item%204.02%22&forms=8-K&dateRange=custom&startdt=2024-01-01&enddt=2024-03-31",
+  "retrieved_at": "2026-11-28T17:46:16.893485+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "e4f0f76b05b375f90ddd7a1efeb25d02453bf7640cf0fe737967aad9065f8cc0",
+  "size": 41936
+}

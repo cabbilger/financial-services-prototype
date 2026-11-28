@@ -1,0 +1,8 @@
+{
+  "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001069183/us-gaap/SalesRevenueNet.json",
+  "retrieved_at": "2026-11-28T17:46:20.904782+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "ef44c9133fe9cfc162a0346eaa0c59e3fa561c0b2dec832d95cc6bc62784bf61",
+  "size": 12865
+}

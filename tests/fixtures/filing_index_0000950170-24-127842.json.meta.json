@@ -1,0 +1,8 @@
+{
+  "url": "https://www.sec.gov/Archives/edgar/data/730272/000095017024127842/index.json",
+  "retrieved_at": "2026-11-28T17:45:52.486453+00:00",
+  "status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "sha256": "f5a5d7573f53b416c09ee0b619d37da7f04a1fcf8af2f58887b77095b225dab0",
+  "size": 11711
+}
