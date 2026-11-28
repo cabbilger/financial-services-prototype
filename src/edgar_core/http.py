@@ -2,6 +2,9 @@
 
 Request flow for `EdgarClient.get(url)`:
 
+0. Refuse any URL outside the SEC host allowlist (`check_url`). The same check runs on every
+   redirect hop, so no request (and no User-Agent with its contact address) can be sent to a
+   host other than www.sec.gov, data.sec.gov or efts.sec.gov. The client only issues GETs.
 1. Look up the on-disk cache.
 2. Offline mode: return the cached entry (any age) or raise `OfflineCacheMiss`.
 3. Fresh entry: return it (`cache="hit"`). No network.
@@ -28,6 +31,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Literal, Self
+from urllib.parse import urlsplit
 
 import httpx
 from pydantic import BaseModel, ConfigDict
@@ -43,6 +47,47 @@ BACKOFF_BASE_SECONDS = 1.0
 BACKOFF_CAP_SECONDS = 60.0
 # A Retry-After longer than this is not slept through; the request fails with the reason instead.
 MAX_RETRY_AFTER_SECONDS = 300.0
+
+
+# The only hosts this client will contact. Extending this list is a security decision; see
+# SECURITY.md.
+ALLOWED_HOSTS = frozenset({"www.sec.gov", "data.sec.gov", "efts.sec.gov"})
+
+
+class DisallowedURLError(ValueError):
+    """Raised for any URL the client must not contact."""
+
+
+def check_url(url: str) -> str:
+    """Return `url` if it is an https URL on an allowed SEC host, else raise.
+
+    Rejects other schemes, other hosts (including look-alikes such as `sec.gov.evil.com`),
+    embedded credentials and non-default ports.
+    """
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError as exc:
+        raise DisallowedURLError(f"Malformed URL {url!r}") from exc
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https":
+        raise DisallowedURLError(f"Only https URLs are allowed, got {url!r}")
+    if host not in ALLOWED_HOSTS:
+        raise DisallowedURLError(
+            f"Host {host!r} is not an allowed SEC host ({', '.join(sorted(ALLOWED_HOSTS))})"
+        )
+    if parts.username is not None or parts.password is not None:
+        raise DisallowedURLError(f"URLs with credentials are not allowed: {url!r}")
+    if port not in (None, 443):
+        raise DisallowedURLError(f"Non-default port not allowed: {url!r}")
+    return url
+
+
+def _check_outgoing(request: httpx.Request) -> None:
+    """httpx request hook: runs for the initial request and every redirect hop."""
+    if request.method != "GET":
+        raise DisallowedURLError(f"Only GET is allowed, got {request.method}")
+    check_url(str(request.url))
 
 
 class EdgarHTTPError(RuntimeError):
@@ -137,6 +182,8 @@ class EdgarClient:
             transport=transport,
             timeout=settings.timeout_seconds,
             follow_redirects=True,
+            max_redirects=5,
+            event_hooks={"request": [_check_outgoing]},
         )
 
     # -- context management -------------------------------------------------
@@ -205,6 +252,7 @@ class EdgarClient:
         return d / 2 + self._jitter() * d / 2
 
     def _get(self, url: str) -> HttpResponse:
+        check_url(url)
         entry = self.cache.get(url)
         if self.settings.offline:
             if entry is None:

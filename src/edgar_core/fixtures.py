@@ -12,12 +12,11 @@ import json
 import re
 import tempfile
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from pydantic import BaseModel
 
 from edgar_core.config import Settings
-from edgar_core.http import EdgarClient
+from edgar_core.http import DisallowedURLError, EdgarClient, check_url
 
 _SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
@@ -40,10 +39,12 @@ def meta_path(path: Path) -> Path:
 
 
 def _check_url(url: str) -> None:
-    parts = urlsplit(url)
-    host = (parts.hostname or "").lower()
-    if parts.scheme != "https" or not (host == "sec.gov" or host.endswith(".sec.gov")):
-        raise FixtureError(f"Fixtures may only be recorded from https://*.sec.gov, got {url!r}")
+    try:
+        check_url(url)
+    except DisallowedURLError as exc:
+        raise FixtureError(
+            f"Fixtures may only be recorded from SEC hosts (sec.gov): {exc}"
+        ) from exc
 
 
 def record_fixture(
