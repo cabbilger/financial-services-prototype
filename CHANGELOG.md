@@ -13,6 +13,10 @@ Until 1.0.0, minor versions may include breaking changes.
   Axon, ADM), bank and insurer submissions, 10-K/8-K documents and Form D/C XML, with tests
   pinning the EDGAR behavior they show and an inventory in `docs/fixtures.md`.
 - `urls.normalize_frame_unit`; `full_text_search_url(offset=...)` for paging.
+- `list_filings`: full history from every submissions page, de-duplicated by accession,
+  newest first, with acceptance time, `is_amendment`/`base_form` and `include_amendments`
+  (default true).
+- `docs/phase1b-decisions.md`; known EDGAR behaviors in `docs/data-integrity.md`.
 
 ### Changed
 - Frames URLs accept `USD/shares` as well as `USD-per-shares` and always emit `USD-per-shares`

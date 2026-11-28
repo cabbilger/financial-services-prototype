@@ -62,6 +62,8 @@ chosen in Phase 1B step 6 when section extraction needs it.
 
 | Fixture | Bytes | Source | Recorded |
 |---|---:|---|---|
+| `submissions_CIK0000007084-001.json` | 281,417 | https://data.sec.gov/submissions/CIK0000007084-submissions-001.json | 2026-11-28 |
+| `submissions_CIK0000007084-002.json` | 219,615 | https://data.sec.gov/submissions/CIK0000007084-submissions-002.json | 2026-11-28 |
 | `submissions_CIK0000007084.json` | 142,900 | https://data.sec.gov/submissions/CIK0000007084.json | 2026-11-28 |
 | `submissions_CIK0000320193-001.json` | 207,073 | https://data.sec.gov/submissions/CIK0000320193-submissions-001.json | 2026-11-28 |
 | `submissions_CIK0000320193.json` | 164,799 | https://data.sec.gov/submissions/CIK0000320193.json | 2026-11-28 |
@@ -150,4 +152,4 @@ chosen in Phase 1B step 6 when section extraction needs it.
 | `formd_0000948708-25-000018_primary_doc.xml` | 11,504 | https://www.sec.gov/Archives/edgar/data/948708/000094870825000018/primary_doc.xml | 2026-11-28 |
 | `formd_0001956091-25-000005_primary_doc.xml` | 6,642 | https://www.sec.gov/Archives/edgar/data/1956091/000195609125000005/primary_doc.xml | 2026-11-28 |
 
-Total: 54 fixtures, 5,576,034 bytes.
+Total: 56 fixtures, 6,077,066 bytes.
