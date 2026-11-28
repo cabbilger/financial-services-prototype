@@ -1,0 +1,8 @@
+{
+  "url": "https://www.sec.gov/files/company_tickers.json",
+  "retrieved_at": "2026-11-28T17:09:27.920499+00:00",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "a312b31e2a7da0f9f4ada166e915f32c5114f44da74df2f4ab2a05d45ff44ce6",
+  "size": 796151
+}
