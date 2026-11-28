@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Until 1.0.0, minor versions may include breaking changes.
+
+## [Unreleased]
+
+### Added
+- HTTP client for SEC EDGAR:
+  - declared User-Agent required;
+  - one process-wide rate limiter (8 requests/s by default, never above 10);
+  - retries with exponential backoff and jitter on 429/5xx, honoring `Retry-After`;
+  - on-disk cache with ETag/Last-Modified revalidation;
+  - offline mode;
+  - one JSON log line per request.
+- Host allowlist (`www.sec.gov`, `data.sec.gov`, `efts.sec.gov`), https and GET only, checked on
+  every redirect hop.
+- CIK and accession normalization; URL builders for ticker maps, submissions, companyfacts,
+  companyconcept, frames, filing archives and full-text search.
+- `Provenance`, `Result[T]` and `NotFound` result types.
+- Pydantic models for ticker maps, submissions, companyfacts and filing `index.json`.
+- Agent tool interface: nine typed tools. `resolve_entity` is implemented; the rest are stubs.
+- CLI: `edgar resolve`, `edgar record-fixture`, `edgar ledger init`, plus stub commands.
+- DuckDB ledger schema, with a sandboxed read-only connection for agent SQL.
+- Recorded EDGAR fixtures, live smoke tests (opt-in) and a golden-values template.
+- CI: lint, format, strict type checking, tests, pip-audit, action-pin verification; CodeQL,
+  OpenSSF Scorecard and a release workflow with SBOM and build provenance.
+- Documentation: SECURITY.md, threat model, ADRs, architecture, development and data-integrity
+  guides.
+- Apache License 2.0.
+
+### Security
+- Dependencies pinned exactly, locked with hashes, wheels only, with a 7-day cooldown before
+  adopting new versions; Dependabot for uv and GitHub Actions.
+- `main` protected by a ruleset (pull requests, required checks, signed commits, linear
+  history); release tags immutable; secret scanning with push protection.
+
+[Unreleased]: https://github.com/cabbilger/financial-services-prototype/commits/main
