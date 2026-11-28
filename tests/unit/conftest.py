@@ -95,6 +95,34 @@ def harness(tmp_path: Path) -> Harness:
     return Harness(tmp_path)
 
 
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+
+
+def fixture_bytes(name: str) -> bytes:
+    return (FIXTURES / name).read_bytes()
+
+
+def recorded_handler() -> Handler:
+    """Serve every recorded fixture at the URL it was recorded from (per its .meta.json); 404
+    otherwise. Lets the real client stack run end to end against real EDGAR responses."""
+    import json
+
+    by_url: dict[str, Path] = {}
+    for meta in FIXTURES.glob("*.meta.json"):
+        url = json.loads(meta.read_text(encoding="utf-8"))["url"]
+        by_url[url] = meta.with_name(meta.name.removesuffix(".meta.json"))
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = by_url.get(str(request.url))
+        if path is None:
+            return httpx.Response(404)
+        return httpx.Response(
+            200, content=path.read_bytes(), headers={"Content-Type": "application/json"}
+        )
+
+    return handler
+
+
 @pytest.fixture(autouse=True)
 def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
     """Unit tests must never reach the network: any real transport use fails loudly."""
