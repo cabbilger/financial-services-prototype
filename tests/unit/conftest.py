@@ -124,6 +124,17 @@ def recorded_handler() -> Handler:
 
 
 @pytest.fixture(autouse=True)
+def _hermetic_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    """Unit tests must not depend on the caller's environment (CI sets EDGAR_OFFLINE=1; a
+    developer may have SEC_USER_AGENT set). Tests that need a setting pass it explicitly."""
+    import os
+
+    for name in list(os.environ):
+        if name == "SEC_USER_AGENT" or name.startswith("EDGAR_"):
+            monkeypatch.delenv(name)
+
+
+@pytest.fixture(autouse=True)
 def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
     """Unit tests must never reach the network: any real transport use fails loudly."""
 
