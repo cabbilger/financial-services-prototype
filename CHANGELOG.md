@@ -19,8 +19,16 @@ Until 1.0.0, minor versions may include breaking changes.
 - `docs/phase1b-decisions.md`; known EDGAR behaviors in `docs/data-integrity.md`.
 - `get_filing`: filing metadata plus every document in the archive directory, each with a
   URL and kind; checks that the accession belongs to the CIK.
+- `get_fact_series` and `edgar_core.factrules`: duration classes by day count, first/last
+  reported and `restated`, same-filing and revenue-tag conflicts, SEC-frame cross-check,
+  derived Q4 (annual minus nine months, fallback Q1–Q3), revenue candidates with the
+  bank/insurer exclusion (ADR-0008, ADR-0009).
+- `edgar record-fixture --allow-404` records a 404 as evidence.
 
 ### Changed
+- The `facts_dedup` ledger view is final: it applies the same rules as `get_fact_series`.
+- The HTTP cache stores 404 responses as negative entries and replays them, including
+  offline. Other errors are still not cached.
 - Frames URLs accept `USD/shares` as well as `USD-per-shares` and always emit `USD-per-shares`
   (the only form EDGAR serves).
 - Full-text search URLs require both a start and an end date or neither (EDGAR silently ignores

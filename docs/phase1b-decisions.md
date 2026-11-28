@@ -37,11 +37,28 @@ the maintainer's approval and an update here.
 - Duration items only. Never derive per-share items: EPS returns NotFound with the reason.
 - Label derived values. Return NotFound if the periods don't align.
 
+## Fact rules (step 4, additional decisions)
+- Classify durations by length in days, not by `fp`: quarter 84–98, half-year 175–189,
+  nine-month 266–280, annual 357–371. Anything else is "other" and is never used for
+  derivation.
+- If one accession reports the same tag, unit and period with different values, flag a
+  same-filing conflict.
+- First reported = earliest filed for the period; last reported = latest; `restated` is true
+  only when their values differ.
+- Cross-check the selected value against the occurrence carrying the SEC frame for that period,
+  and warn when they disagree.
+- The ledger view `facts_dedup` applies the same rules; a test checks that it agrees with
+  `get_fact_series` on every fixture.
+
+Implemented as ADR-0008 and ADR-0009.
+
 ## Documents (step 6)
 - Support HTML filings generally, not only inline XBRL. Plain-text filings are deferred.
 - Strip the hidden `ix:header` content.
 - Section extraction must skip table-of-contents occurrences of item headings, tested on a real
   10-K.
+- Parse each filing's `-index.html` for exhibit types (EX-99.1 and so on); required for the
+  non-GAAP labelling of rule 14.
 
 ## Full-text search (step 7)
 - Results report total hits versus hits returned, and flag truncation at the 10,000 cap.
