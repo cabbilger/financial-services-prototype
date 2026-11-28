@@ -1,0 +1,21 @@
+# Golden values — TEMPLATE ONLY.
+#
+# Entries are hand-verified by the maintainer against the filing document itself (not against
+# the XBRL API) and are NEVER generated or filled in by a coding agent.
+#
+# Add one list item per verified figure under `golden_values`. All fields are required.
+#
+#   - company: ""               # registrant name as filed, e.g. "Apple Inc."
+#     cik: ""                   # 10-digit zero-padded CIK, e.g. "0000320193"
+#     item: ""                  # economic item, e.g. "revenue", "total assets"
+#     tag: ""                   # XBRL tag with taxonomy, e.g. "us-gaap:Revenues"
+#     unit: ""                  # USD, shares, USD/shares, pure
+#     period_start: ""          # YYYY-MM-DD; empty string for instant (balance-sheet) values
+#     period_end: ""            # YYYY-MM-DD
+#     expected_value: ""        # exact value as a string, in base units (no scaling), e.g. "391035000000"
+#     source_document_url: ""   # https://www.sec.gov/Archives/... document the value was read from
+#     page_or_section: ""       # where in the document, e.g. "Item 8, Consolidated Statements of Operations, p. 28"
+#     verified_by: ""           # maintainer name
+#     verified_on: ""           # YYYY-MM-DD
+
+golden_values: []

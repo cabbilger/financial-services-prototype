@@ -93,3 +93,13 @@ class Harness:
 @pytest.fixture
 def harness(tmp_path: Path) -> Harness:
     return Harness(tmp_path)
+
+
+@pytest.fixture(autouse=True)
+def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    """Unit tests must never reach the network: any real transport use fails loudly."""
+
+    def blocked(self: httpx.HTTPTransport, request: httpx.Request) -> httpx.Response:
+        raise RuntimeError(f"unit tests may not make network calls: {request.url}")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", blocked)
