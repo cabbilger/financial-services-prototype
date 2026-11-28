@@ -53,7 +53,7 @@ def test_facts_have_provenance_columns() -> None:
     } <= cols
 
 
-def test_facts_dedup_placeholder_keeps_latest_filed() -> None:
+def test_facts_dedup_last_and_first_reported() -> None:
     conn = duckdb.connect()
     create_schema(conn)
     insert = (
@@ -68,8 +68,25 @@ def test_facts_dedup_placeholder_keeps_latest_filed() -> None:
         + f"'0000320193-25-000001',2024,'FY','10-K','2025-02-01',NULL,{PROV})"
     )
     assert conn.execute("SELECT count(*) FROM facts").fetchone() == (2,)
-    assert conn.execute("SELECT val, accession FROM facts_dedup").fetchall() == [
-        (105, "0000320193-25-000001")
+    row = conn.execute(
+        "SELECT value, accession, first_reported_value, first_reported_accession, restated, "
+        "occurrences, duration_class, duration_days, frame, frame_mismatch, same_filing_conflict "
+        "FROM facts_dedup"
+    ).fetchall()
+    assert row == [
+        (
+            105,
+            "0000320193-25-000001",
+            100,
+            "0000320193-24-000001",
+            True,
+            2,
+            "annual",
+            365,
+            "CY2023",
+            True,
+            False,
+        )
     ]
 
 

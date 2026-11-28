@@ -85,18 +85,97 @@ DDL: tuple[str, ...] = (
         retrieved_at  TIMESTAMPTZ NOT NULL
     )
     """,
-    # PLACEHOLDER — to be finalized in Phase 1B together with get_fact_series.
-    # Current rule: one row per (cik, taxonomy, tag, unit, period_start, period_end), keeping the
-    # latest-filed occurrence. Open items: first-reported vs last-reported columns, amendment
-    # handling, tie-breaks for same-day filings, and duration/instant separation.
+    # facts_dedup applies the rules of edgar_core.factrules (ADR-0009), one row per period
+    # (cik, taxonomy, tag, unit, period_start, period_end):
+    # - occurrences ordered by (filed, accession, val, frame, form, fp, fy): first reported =
+    #   earliest, last = latest;
+    # - restated only when first and last values differ;
+    # - same_filing_conflict when one accession reports the period with different values;
+    # - frame / frame_value from the latest occurrence carrying an SEC frame, frame_mismatch when
+    #   it disagrees with the last-reported value;
+    # - duration_days counted inclusively and duration_class by the ADR-0009 day ranges.
+    # tests/unit/test_facts_agreement.py checks that this view and get_fact_series agree.
     """
     CREATE OR REPLACE VIEW facts_dedup AS
-    SELECT *
-    FROM facts
-    QUALIFY row_number() OVER (
-        PARTITION BY cik, taxonomy, tag, unit, period_start, period_end
-        ORDER BY filed DESC, accession DESC
-    ) = 1
+    WITH ordered AS (
+        SELECT
+            f.*,
+            row_number() OVER (
+                PARTITION BY cik, taxonomy, tag, unit, period_start, period_end
+                ORDER BY filed, accession, val, coalesce(frame, ''), coalesce(form, ''),
+                         coalesce(fp, ''), coalesce(fy, 0)
+            ) AS rn_first,
+            row_number() OVER (
+                PARTITION BY cik, taxonomy, tag, unit, period_start, period_end
+                ORDER BY filed DESC, accession DESC, val DESC, coalesce(frame, '') DESC,
+                         coalesce(form, '') DESC, coalesce(fp, '') DESC, coalesce(fy, 0) DESC
+            ) AS rn_last,
+            count(*) OVER (
+                PARTITION BY cik, taxonomy, tag, unit, period_start, period_end
+            ) AS occurrences
+        FROM facts f
+    ),
+    per_filing AS (
+        SELECT cik, taxonomy, tag, unit, period_start, period_end, accession,
+               count(DISTINCT val) AS n_values
+        FROM facts
+        GROUP BY cik, taxonomy, tag, unit, period_start, period_end, accession
+    ),
+    conflicts AS (
+        SELECT cik, taxonomy, tag, unit, period_start, period_end,
+               bool_or(n_values > 1) AS same_filing_conflict
+        FROM per_filing
+        GROUP BY cik, taxonomy, tag, unit, period_start, period_end
+    ),
+    framed AS (
+        SELECT cik, taxonomy, tag, unit, period_start, period_end, frame, val AS frame_value
+        FROM facts
+        WHERE frame IS NOT NULL
+        QUALIFY row_number() OVER (
+            PARTITION BY cik, taxonomy, tag, unit, period_start, period_end
+            ORDER BY filed DESC, accession DESC, val DESC, coalesce(frame, '') DESC,
+                         coalesce(form, '') DESC, coalesce(fp, '') DESC, coalesce(fy, 0) DESC
+        ) = 1
+    )
+    SELECT
+        l.cik, l.taxonomy, l.tag, l.unit, l.period_start, l.period_end,
+        CASE WHEN l.period_start IS NULL THEN NULL
+             ELSE date_diff('day', l.period_start, l.period_end) + 1 END AS duration_days,
+        CASE
+            WHEN l.period_start IS NULL THEN 'instant'
+            WHEN date_diff('day', l.period_start, l.period_end) + 1 BETWEEN 84 AND 98
+                THEN 'quarter'
+            WHEN date_diff('day', l.period_start, l.period_end) + 1 BETWEEN 175 AND 189
+                THEN 'half_year'
+            WHEN date_diff('day', l.period_start, l.period_end) + 1 BETWEEN 266 AND 280
+                THEN 'nine_months'
+            WHEN date_diff('day', l.period_start, l.period_end) + 1 BETWEEN 357 AND 371
+                THEN 'annual'
+            ELSE 'other'
+        END AS duration_class,
+        l.val AS value,
+        l.accession, l.form, l.filed, l.fy, l.fp,
+        fr.frame, fr.frame_value,
+        coalesce(fr.frame_value <> l.val, false) AS frame_mismatch,
+        f.val AS first_reported_value,
+        f.accession AS first_reported_accession,
+        f.filed AS first_reported_filed,
+        f.val <> l.val AS restated,
+        l.occurrences,
+        c.same_filing_conflict,
+        l.source_url, l.retrieved_at
+    FROM ordered l
+    JOIN ordered f
+      ON f.rn_first = 1
+     AND f.cik = l.cik AND f.taxonomy = l.taxonomy AND f.tag = l.tag AND f.unit = l.unit
+     AND f.period_start IS NOT DISTINCT FROM l.period_start AND f.period_end = l.period_end
+    JOIN conflicts c
+      ON c.cik = l.cik AND c.taxonomy = l.taxonomy AND c.tag = l.tag AND c.unit = l.unit
+     AND c.period_start IS NOT DISTINCT FROM l.period_start AND c.period_end = l.period_end
+    LEFT JOIN framed fr
+      ON fr.cik = l.cik AND fr.taxonomy = l.taxonomy AND fr.tag = l.tag AND fr.unit = l.unit
+     AND fr.period_start IS NOT DISTINCT FROM l.period_start AND fr.period_end = l.period_end
+    WHERE l.rn_last = 1
     """,
 )
 
