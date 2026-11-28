@@ -51,3 +51,17 @@ available.
 13. The ticker map covers only companies with a listed ticker, and some rows have no exchange.
     A company can have several tickers (for example share classes).
 14. Data is served as published by the SEC. The library does not correct filer errors.
+
+## Known EDGAR behaviors
+Undocumented behavior of EDGAR's endpoints, observed on 2026-11-28, each pinned by a recorded
+fixture and a test in `tests/unit/test_recorded_edgar_behavior.py`. The library is built so that
+none of them can silently change a result.
+
+| Behavior | Fixture | How the library handles it |
+|---|---|---|
+| Full-text search applies a date range only when both `startdt` and `enddt` are sent. With one bound, the range is silently ignored and all dates are returned. | `fts_item402_8k_startdt_only.json` (vs `fts_item402_8k_2024q1.json`) | `full_text_search_url` refuses a one-sided range. |
+| Full-text search matches nothing for an unpadded CIK (`ciks=730272`), without an error. | `fts_item402_ciks_unpadded.json` (vs `fts_item402_ciks_padded.json`) | CIKs are always sent 10-digit zero-padded. |
+| A full-text search form filter also matches that form's amendments (`forms=8-K` returns `8-K/A`). | `fts_item402_8k_2024q1.json` | Search results will mark `is_amendment`, the same way `list_filings` does (step 7). |
+| Full-text search reports at most 10,000 total hits (`relation: "gte"` when capped) and returns pages of up to 100. | `fts_item402_8k_startdt_only.json` | Search results will report total hits vs returned and flag truncation at the cap (step 7). |
+| Frames URLs need ratio units as `USD-per-shares`. A literal `USD/shares` returns 404; responses report `USD/shares`. | `frames_IncomeLossFromDiscontinuedOperationsNetOfTaxPerBasicShare_USD-per-shares_CY2023.json` | `frames_url` accepts either spelling and sends `USD-per-shares`. |
+| A submissions file's `filings.files` metadata (`filingTo`) can differ from the dates of the rows in that page. | `submissions_CIK0000007084.json`, `submissions_CIK0000007084-001.json` | `list_filings` uses the rows, not the page metadata. |
