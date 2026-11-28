@@ -5,12 +5,12 @@ description = "Auditable SEC EDGAR retrieval library for the Finance Eval Workbe
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "httpx>=0.27",
-    "pydantic>=2.7",
-    "duckdb>=1.0",
-    "typer>=0.12",
-    "lxml>=5.2",
-    "selectolax>=0.3.21",
+    "httpx==0.28.1",
+    "pydantic==2.14.4",
+    "duckdb==2.0.1",
+    "typer==0.29.2",
+    "lxml==6.1.3",
+    "selectolax==1.0.2",
 ]
 
 [project.scripts]
@@ -18,17 +18,24 @@ edgar = "edgar_core.cli:app"
 
 [dependency-groups]
 dev = [
-    "pytest>=8.2",
-    "hypothesis>=6.100",
-    "ruff>=0.5",
-    "pyright>=1.1.370",
-    "pyyaml>=6.0",
-    "types-pyyaml>=6.0",
+    "pytest==9.2.0",
+    "hypothesis==6.170.17",
+    "ruff==0.17.6",
+    "pyright[nodejs]==1.1.414",
+    "pyyaml==6.0.4",
+    "types-pyyaml==6.0.12.20261113",
 ]
 
 [build-system]
-requires = ["uv_build>=0.8,<0.14"]
+requires = ["uv_build==0.13.9"]
 build-backend = "uv_build"
+
+[tool.uv]
+# Supply-chain cooldown: never resolve a distribution uploaded in the last 7 days.
+exclude-newer = "7 days"
+# Never run third-party build scripts: every dependency must install from a wheel.
+# (The project itself is still built by uv_build.)
+no-build = true
 
 [tool.ruff]
 line-length = 100
