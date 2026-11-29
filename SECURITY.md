@@ -182,3 +182,14 @@ and D1, free plan).
 - **Reports:** owner-only (`metrics/report.sql`, run with Wrangler); untagged country and
   organization groups under 5 fold into Other. Tagged results aren't suppressed, so a tag can
   identify which shared link was opened; rare metadata combinations may also identify a visitor.
+
+### Metrics deployment credential
+
+The Cloudflare token `github-deploy-metrics` has the **Individual Workers Editor**
+role scoped to `finance-workbench-metrics` only. It expires on **2027-11-29**.
+Rotate it before **2027-11-29** and run the manual deployment verification from
+`main` after replacing it.
+
+GitHub stores the credential as `CLOUDFLARE_API_TOKEN` in the `metrics-production`
+environment, which accepts deployments from `main`. `CLOUDFLARE_ACCOUNT_ID` is an
+environment variable.
