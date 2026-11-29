@@ -1,0 +1,41 @@
+{
+  "company": "Amazon.com, Inc.",
+  "period_start": "2024-01-01",
+  "period_end": "2024-12-31",
+  "unit": "USD millions",
+  "accession": "0001018724-25-000004",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+  "filing_sha256": "40959c830ced3e1c08c53297ccdb0b33f6bbce8e59de741c22f644ec811652c2",
+  "location": "Item 7, Non-GAAP Financial Measures, year ended December 31, 2024 column",
+  "measures": [
+    {
+      "id": "basic",
+      "label": "Free cash flow",
+      "amount": 38219
+    },
+    {
+      "id": "repayments",
+      "label": "Free cash flow less principal repayments of finance leases and financing obligations",
+      "amount": 35507
+    },
+    {
+      "id": "equipment",
+      "label": "Free cash flow less equipment finance leases and principal repayments of all other finance leases and financing obligations",
+      "amount": 36211
+    }
+  ],
+  "inputs": {
+    "operating_cash_flow": 115877,
+    "cash_capex": -77658,
+    "lease_principal": -2043,
+    "financing_principal": -669,
+    "equipment_leases": -572,
+    "other_lease_principal": -767
+  },
+  "candidate": {
+    "measure_id": "basic",
+    "amount": 38219
+  },
+  "requested_measure_id": "repayments",
+  "evidence_sha256": "79394034982c7abc9c6323e5b30a40eccc92dd8e43b61bdd823b40c880e93f46"
+}

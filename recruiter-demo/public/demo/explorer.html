@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self';  object-src 'none'; base-uri 'none'"><title>Finance Eval Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="/assets/explorer.e5e02cb890b6e3c2.js" defer></script>
+</head>
+<body>
+  <header><div class="frame masthead"><span>Finance Eval Workbench</span><span>Recorded SEC data</span></div></header>
+  <main class="frame">
+    <h1>SEC filing explorer</h1>
+    <p class="intro">Replay a company lookup, a filing history, and a filing’s archive using recorded SEC responses.</p>
+    <div class="controls">
+      <label>Company <select id="company"><option value="AAPL">Apple · AAPL</option><option value="ADM">Archer-Daniels-Midland · ADM</option></select></label>
+      <a id="company-source" target="_blank" rel="noopener noreferrer">SEC ticker map ↗</a>
+    </div>
+    <p id="status" role="status">Loading replay…</p>
+    <section aria-labelledby="history-heading">
+      <div class="heading"><h2 id="history-heading">Annual filing history</h2><label class="check"><input id="amendments" type="checkbox" checked> Include amendments</label></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Form</th><th scope="col">Filed</th><th scope="col">Report period</th><th scope="col">Accession</th><th scope="col">Primary document</th></tr></thead><tbody id="history"></tbody></table></div>
+      <details><summary>Submissions files used</summary><ul id="history-sources"></ul></details>
+    </section>
+    <section aria-labelledby="archive-heading">
+      <h2 id="archive-heading">Filing archive</h2>
+      <p id="archive-meta"></p>
+      <div class="links"><a id="primary" target="_blank" rel="noopener noreferrer">Open primary document ↗</a><a id="index" target="_blank" rel="noopener noreferrer">Open SEC archive index ↗</a></div>
+      <details><summary id="document-count">Archive documents</summary><ul class="documents" id="documents"></ul></details>
+      <details><summary>Tool output and provenance</summary><pre id="raw"></pre></details>
+    </section>
+    <footer>Engine revision <a id="revision"></a> · Phase 1B, Step 3</footer>
+  </main>
+</body>
+</html>

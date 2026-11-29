@@ -1,0 +1,39 @@
+{
+  "company": "Apple Inc.",
+  "measure": "Total net sales",
+  "units": "USD millions",
+  "period_end": "2025-06-28",
+  "ltm": "408625",
+  "inputs": [
+    {
+      "key": "annual",
+      "value": "391035",
+      "start": "2023-10-01",
+      "end": "2024-09-28",
+      "accession": "0000320193-24-000123",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "fact_id": "f-66",
+      "sha256": "264256db0cfe8f24d2e72148c64d1de16643bd5cec9c7e381803b0c24adcf67a"
+    },
+    {
+      "key": "current",
+      "value": "313695",
+      "start": "2024-09-29",
+      "end": "2025-06-28",
+      "accession": "0000320193-25-000073",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+      "fact_id": "f-61",
+      "sha256": "af3bd1517445ce1c3d9310d74af0b47f8eff7996109755a047573ed1edc4ba37"
+    },
+    {
+      "key": "prior",
+      "value": "296105",
+      "start": "2023-10-01",
+      "end": "2024-06-29",
+      "accession": "0000320193-25-000073",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+      "fact_id": "f-62",
+      "sha256": "af3bd1517445ce1c3d9310d74af0b47f8eff7996109755a047573ed1edc4ba37"
+    }
+  ]
+}
