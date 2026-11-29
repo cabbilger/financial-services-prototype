@@ -172,10 +172,11 @@ and D1, free plan).
 - **Rate limiting:** a keyed digest of the IP that changes daily, held only in Cloudflare's
   short-lived rate-limit state. Approximate, and CORS isn't authentication, so forged or
   inflated counts remain possible.
-- **Bots (best-effort):** zone-level Bot Fight Mode; the client skips the beacon when
-  `navigator.webdriver` is true; the Worker drops requests whose user agent matches
-  `bot|crawler|spider` and never stores the user agent. Cloudflare's verified-bot signal needs
-  paid Bot Management and isn't used. Bots that hide these signals are still counted.
+- **Bots (best-effort):** Bot Fight Mode stays off because it can challenge legitimate
+  beacons and the free plan cannot exempt the collector endpoint. The client skips the beacon
+  when `navigator.webdriver` is true. The Worker uses origin, page and tag allowlists and a
+  rate limit, and discards requests with user agents matching `bot|crawler|spider`. The user
+  agent is checked only in memory.
 - **Retention:** an hourly job deletes rows after 90 days. Failed jobs can delay deletion, and
   D1 backups (Time Travel) may keep deleted rows for up to 7 more days.
 - **Reports:** owner-only (`metrics/report.sql`, run with Wrangler); untagged country and

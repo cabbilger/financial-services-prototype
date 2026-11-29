@@ -28,12 +28,14 @@ The browser does not send when Do Not Track or Global Privacy Control is set.
 Rate limiting uses a keyed digest of the IP that changes daily, held only in Cloudflare's
 short-lived rate-limit counters. An hourly Cron Trigger deletes rows older than 90 days.
 
-**Bot filtering is best-effort.** Cloudflare's verified-bot signal needs paid Bot Management,
-so it isn't used. Instead:
-1. Bot Fight Mode is enabled on the `burkebilger.com` zone (free, dashboard setting);
-2. the client skips the beacon when `navigator.webdriver` is true;
-3. the Worker drops, without storing, any request whose `User-Agent` matches
-   `bot|crawler|spider` (case-insensitive). The user agent is only tested, never stored.
+**Bot filtering is best-effort.** Keep Bot Fight Mode off for the `burkebilger.com` zone.
+It can challenge legitimate beacons, and the free plan cannot exempt the collector endpoint.
+The client skips the beacon when `navigator.webdriver` is true. The Worker uses origin, page
+and tag allowlists, applies the rate limit, and discards requests whose user agent matches
+`bot|crawler|spider` (case-insensitive). The user agent is checked only in memory.
+
+Use the reserved `zz-test` tag for tagged production smoke tests. The owner report excludes
+that tag from daily totals, page totals and the tag breakdown.
 
 Headless browsers that hide `webdriver` and use a normal user agent will still be counted.
 

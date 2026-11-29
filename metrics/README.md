@@ -33,8 +33,9 @@ store it in the repo, in `[vars]` or in `.dev.vars` that's committed.
 ```powershell
 npx.cmd wrangler d1 execute finance-workbench-metrics --remote --file report.sql
 ```
-Untagged country and organization groups under 5 fold into Other; tagged results aren't
-suppressed.
+Use `zz-test` for tagged production smoke tests. The report excludes it from all totals and
+tag breakdowns. For checks that deliberately produce untagged rows, identify and remove only
+the test rows after verification. Untagged country and organization groups under 5 fold into Other.
 
 ## Retention
 The hourly Cron Trigger deletes rows older than 90 days. A failing job delays deletion; check
