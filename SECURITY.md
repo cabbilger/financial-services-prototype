@@ -39,7 +39,7 @@ private vulnerability reporting is enabled). Do not open a public issue.
 | CI installs only from the lockfile | CI `uv sync --locked`, `UV_LOCKED=1` |
 | Direct dependencies and the build backend are pinned with `==` | `test_direct_dependencies_pinned_exactly` |
 | 7-day cooldown: uv never resolves a distribution uploaded in the last 7 days | `[tool.uv] exclude-newer = "7 days"`; `test_uv_cooldown_and_no_build` |
-| Ask the maintainer before adding any dependency | review; CLAUDE.md rule 9 |
+| Ask the maintainer before adding any dependency not already approved; record each approval | review; CLAUDE.md rule 9; `docs/dependencies.md` |
 | Known vulnerabilities are checked on every CI run | CI step `pip-audit==2.10.1` against the exported, hashed lockfile |
 
 **Direct dependencies, each checked against its official project (typosquat check, 2026-11-28):**
