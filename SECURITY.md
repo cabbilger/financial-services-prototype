@@ -215,3 +215,14 @@ current 15.37.0. The latest Firebase CLI release is already pinned. The
 emulator accepts only the demo project's local requests in CI. Keep the
 residual findings documented and recheck the dependency paths when Dependabot
 proposes the next Firebase CLI update.
+
+### Metrics deployment credential
+
+The Cloudflare token `github-deploy-metrics` has the **Individual Workers Editor**
+role scoped to `finance-workbench-metrics` only. It expires on **2027-11-29**.
+Rotate it before **2027-11-29** and run the manual deployment verification from
+`main` after replacing it.
+
+GitHub stores the credential as `CLOUDFLARE_API_TOKEN` in the `metrics-production`
+environment, which accepts deployments from `main`. `CLOUDFLARE_ACCOUNT_ID` is an
+environment variable.
