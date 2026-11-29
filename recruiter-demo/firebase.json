@@ -32,6 +32,51 @@
         ],
         "regex": "^.*$"
       }
+    ],
+    "redirects": [
+      {
+        "destination": "/cases/axon-restatement",
+        "type": 301,
+        "regex": "^/demo/?$"
+      },
+      {
+        "destination": "/cases/amazon",
+        "type": 301,
+        "regex": "^/demo/amazon\\.html$"
+      },
+      {
+        "destination": "/cases/apple-ltm",
+        "type": 301,
+        "regex": "^/demo/apple\\.html$"
+      },
+      {
+        "destination": "/cases/axon-restatement",
+        "type": 301,
+        "regex": "^/demo/index\\.html$"
+      },
+      {
+        "destination": "/cases/malibu-ebitda",
+        "type": 301,
+        "regex": "^/demo/malibu-review\\.html$"
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/cases/amazon",
+        "destination": "/cases/amazon.html"
+      },
+      {
+        "source": "/cases/apple-ltm",
+        "destination": "/cases/apple-ltm.html"
+      },
+      {
+        "source": "/cases/axon-restatement",
+        "destination": "/cases/axon-restatement.html"
+      },
+      {
+        "source": "/cases/malibu-ebitda",
+        "destination": "/cases/malibu-ebitda.html"
+      }
     ]
   },
   "emulators": {

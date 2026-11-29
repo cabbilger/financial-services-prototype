@@ -1,3 +1,4 @@
+import { icon, status as checkStatus } from "./icons.mjs";
 "use strict";
 
 const byId = (id) => document.getElementById(id);
@@ -24,7 +25,7 @@ function sourceLink(record, note = false, rowLabel = "Total current liabilities"
     ? "#:~:text=holders%20of%20the%20Notes%20exercised%20this%20put%20option"
     : "#:~:text=" + encodeURIComponent(rowLabel) + (amount === 0 ? "" : "," + encodeURIComponent(digits.format(amount)));
   return '<a class="source-link" target="_blank" rel="noopener noreferrer" href="' +
-    tidy(record.url + fragment) + '">' + (note ? "Open restatement disclosure" : "Open filing at cited text") + " ↗</a>";
+    tidy(record.url + fragment) + '">' + (note ? "Open restatement disclosure" : "Open filing at cited text") + " " + icon("arrow").outerHTML + "</a>";
 }
 
 function showPanel(panel) {
@@ -43,7 +44,7 @@ function showEvidence(key, fromComparison, showDisclosure = false, rowLabel = nu
   syncTimeline();
   if (fromComparison) {
     showPanel("evidence");
-    byId("excerpt-focus")?.focus({ preventScroll: !matchMedia("(max-width: 920px)").matches });
+    byId("excerpt-focus")?.focus();
   }
 }
 
@@ -154,7 +155,7 @@ function renderReview(scenario) {
   const [original, , latest] = data.records;
   const gate = missing ? "Blocked" : wrongPeriod ? "Eval failed" : "Ready for inspection";
   const status = missing ? "Amendment evidence unavailable." : wrongPeriod ? "Candidate answer failed the fiscal-period check." : "Three statement figures match the recorded XBRL facts.";
-  byId("review-content").innerHTML = `<div class="status-box"><span class="pill ${missing || wrongPeriod ? "warn" : ""}">${gate}</span>
+  byId("review-content").innerHTML = `<div class="status-box"><span class="pill ${missing || wrongPeriod ? "warn" : ""}">${checkStatus(missing ? "review" : wrongPeriod ? "fail" : "pass", gate).outerHTML}</span>
     <h3>${missing ? "Amendment evidence is missing." : wrongPeriod ? "The selected period does not match." : "All three filing figures matched."}</h3><p>${status}</p></div>
     <ul class="review-facts"><li>December 31, 2024 reporting period</li><li>USD thousands converted to base USD</li>${wrongPeriod ? "<li>Candidate used December 31, 2025</li>" : ""}</ul>
     <details><summary>Calculation inputs</summary><p>Latest comparative minus original, using Decimal in the offline build.</p>
@@ -165,7 +166,7 @@ function renderReview(scenario) {
   exportLink.setAttribute("aria-disabled", String(missing));
   exportLink.tabIndex = missing ? -1 : 0;
   if (missing) exportLink.removeAttribute("href");
-  else exportLink.href = "axon-evidence.csv";
+  else exportLink.href = "/demo/axon-evidence.csv";
   byId("announcement").textContent = gate;
 }
 
@@ -211,7 +212,7 @@ function closeGuide(restoreFocus) {
 }
 
 async function start() {
-  const response = await fetch("axon-review.json");
+  const response = await fetch("/demo/axon-review.json");
   if (!response.ok) throw new Error("Evidence unavailable");
   data = await response.json();
   const rev = byId("revision");

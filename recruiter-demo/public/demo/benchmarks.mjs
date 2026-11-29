@@ -1,3 +1,4 @@
+import { icon, status } from "./icons.mjs";
 import { benchmarkCases, evaluate, filingLink } from "./reconciliation.mjs";
 
 const find = selector => document.querySelector(selector);
@@ -19,7 +20,7 @@ function metric(label, amount) {
 async function load() {
   const response = await fetch("axon-review.json");
   if (!response.ok) throw new Error("Axon evidence unavailable");
-  const cases = benchmarkCases(await response.json()).filter(item => !item.id.startsWith("malibu-"));
+  const cases = benchmarkCases(await response.json());
   const benchmarkResponse = await fetch("benchmark-evidence.json");
   if (!benchmarkResponse.ok) throw new Error("Benchmark evidence unavailable");
   const pinned = await benchmarkResponse.json();
@@ -44,7 +45,7 @@ async function load() {
     const item = element("li", "");
     const link = element("a", result.name);
     link.href = `#${result.id}`;
-    link.append(element("span", result.pass ? "Pass" : "Fail", result.pass ? "pill" : "pill warn"));
+    link.append(status(result.pass ? "pass" : "fail", result.pass ? "Pass" : "Fail"));
     item.append(link);
     find("#cases").append(item);
   }
@@ -66,7 +67,7 @@ async function load() {
     find("#diagnosis").textContent = result.diagnosis;
     find("#checks").replaceChildren(...result.checks.map(check => {
       const item = element("li", "");
-      item.append(element("span", check.label), element("span", check.pass ? "Pass" : "Fail", check.pass ? "pill" : "pill warn"));
+      item.append(element("span", check.label), status(check.pass ? "pass" : "fail", check.pass ? "Pass" : "Fail"));
       if (!check.pass && check.label !== "Source document") {
         const display = value => typeof value === "number" ? format.format(value) : value;
         item.append(element("small", `Candidate ${display(check.candidate)} · Expected ${display(check.expected)}`));
@@ -83,7 +84,8 @@ async function load() {
     const candidateReference = find("#candidate-reference");
     candidateReference.replaceChildren();
     if (result.claim.source !== result.target.source) {
-      const reference = element("a", "Open candidate filing ↗", "source-link");
+      const reference = element("a", "Open candidate filing ", "source-link");
+      reference.append(icon("arrow"));
       reference.href = filingLink(result.claim.source, result.evidenceLabel);
       reference.target = "_blank";
       reference.rel = "noopener noreferrer";

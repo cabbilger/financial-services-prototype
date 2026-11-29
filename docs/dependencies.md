@@ -30,6 +30,8 @@ project) and follows the pinning and cooldown rules there.
 | `fast-check` | `liquidity-stress-test`, `package.json` | dev | unknown | 2026-11-25 | Property-based tests for the stress-test engine (invariants, reconciliation). |
 | `esbuild` | this repo, `recruiter-demo/package.json` | build | 2026-11-29 | 2026-11-28 | Builds the workbench site's content-hashed, self-hosted script bundles (`build-assets.mjs`). |
 | `uv_build` | this repo, `pyproject.toml` `[build-system]` | build | 2026-11-29 | 2026-11-28 | Python build backend for this package (Astral, pinned). |
+| lucide-static | this repo, recruiter-demo/package.json | build | 2026-11-29 | 2026-11-29 | Official Lucide SVGs, ISC license. Selected icons inline at build time with no runtime fetches or third-party origin. |
+
 
 ## Named in a spec (pre-approved, listed here for completeness)
 

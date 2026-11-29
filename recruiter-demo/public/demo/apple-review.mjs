@@ -1,11 +1,17 @@
+import { showCheck } from "./icons.mjs";
+
 const $ = s => document.querySelector(s);
 const labels = {annual:'FY2024 net sales', current:'Current nine months', prior:'Prior nine months'};
 try {
- const response = await fetch('apple-review.json'); if (!response.ok) throw new Error('Missing evidence');
+ const response = await fetch('/demo/apple-review.json'); if (!response.ok) throw new Error('Missing evidence');
  const data = await response.json();
  const numbers = data.inputs.map(input => BigInt(input.value));
  const computed = numbers[0] + numbers[1] - numbers[2];
- if (computed.toString() !== data.ltm || data.period_end !== data.inputs[1].end) throw new Error('LTM evidence mismatch');
+ const [annual, current, prior] = data.inputs;
+ const nextDay = new Date(Date.parse(annual.end) + 86400000).toISOString().slice(0, 10);
+ showCheck('period', annual.start === prior.start && prior.end < annual.end &&
+  nextDay === current.start && current.end === data.period_end && annual.end < current.end);
+ showCheck('arithmetic', computed.toString() === data.ltm);
  $('#ltm-heading').textContent = '$' + (Number(computed) / 1000).toLocaleString('en-US', {minimumFractionDigits:3, maximumFractionDigits:3}) + 'B in trailing revenue';
  $('#ltm-bridge').textContent = 'Annual + current nine months - prior nine months = $' + computed.toLocaleString('en-US') + 'M';
  const buttons = data.inputs.map((input, index) => {

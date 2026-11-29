@@ -1,3 +1,4 @@
+import { showCheck, status as checkStatus } from "./icons.mjs";
 import { filingLink, malibuReported, malibuRows, malibuSource, sumAmounts } from "./reconciliation.mjs";
 
 const money = new Intl.NumberFormat("en-US");
@@ -54,7 +55,9 @@ for (const row of [...malibuRows, reported]) {
   document.querySelector("#bridge-rows").append(tr);
 }
 showSource(reported);
-status.textContent = total === malibuReported ? "Ties to filing" : "Reconciliation mismatch";
+showCheck('arithmetic', total === malibuReported);
+status.replaceChildren(checkStatus(total === malibuReported ? 'pass' : 'fail',
+  total === malibuReported ? 'Ties to filing' : 'Reconciliation mismatch'));
 status.classList.toggle("warn", total !== malibuReported);
 document.querySelector("#headline").hidden = false;
 document.querySelector("#bridge").hidden = false;
