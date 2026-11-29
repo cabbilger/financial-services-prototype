@@ -13,7 +13,7 @@ CAMPAIGN_TAGS = '["test-ops-1","test-fin-1","gdm-1","gdm-2","gdm-3","ant-1","ant
 [[d1_databases]]
 binding = "DB"
 database_name = "finance-workbench-metrics"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "fbde71a1-95ac-43b0-8ae4-03e430d58a79"
 [[ratelimits]]
 name = "RATE"
 namespace_id = "1001"
