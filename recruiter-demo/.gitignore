@@ -1,0 +1,10 @@
+﻿node_modules/
+*.log
+.firebase/
+.firebase-emulators/
+emulator-data/
+*-export/
+.env
+.env.*
+!.env.example
+.verify-local.cjs

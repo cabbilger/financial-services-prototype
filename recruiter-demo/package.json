@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase-tools": "15.37.0"
+  },
+  "private": true,
+  "scripts": {
+    "build": "node build-assets.mjs",
+    "test:assets": "node --test tests/assets.test.mjs",
+    "test:hosting": "firebase emulators:exec --only hosting --project demo-finance-visitor \"node tests/check-hosting-headers.mjs\"",
+    "test:guest": "node --test tests/guest-only.test.mjs"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7"
+  }
+}

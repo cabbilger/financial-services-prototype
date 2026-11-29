@@ -1,0 +1,37 @@
+{
+  "salesforce-period": {
+    "amount": 37895,
+    "candidate": 34857,
+    "period": "2025-01-31",
+    "unit": "USD millions",
+    "source": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000006/crm-20250131.htm",
+    "accession": "000110852425000006",
+    "sha256": "c45b00110610c61c68ca91feaa9651de2df9c1f54965884ccfc5da54a9662dd6",
+    "row": "Total revenues",
+    "header": " Fiscal Year Ended January 31,Variance (in millions)20252024DollarsPercent Subscription and support$35,679 $32,537 $3,142 10 % Professional services and other2,216 2,320 (104)(4)%"
+  },
+  "jpmorgan-period": {
+    "amount": 92583,
+    "candidate": 89267,
+    "period": "2024-12-31",
+    "unit": "USD millions",
+    "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/R55.htm",
+    "accession": "000001961725000270",
+    "sha256": "180c9e52f38cf68ca7ad1942bca6fc86dcf98fba0c5cd4c166404429516be960",
+    "row": "Net interest income",
+    "header": " Year ended December 31, (in millions)202420232022 Interest income Loans$92,353 (d)$83,384 (d)$52,736 Taxable securities21,947 17,390 10,372",
+    "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+    "filing_sha256": "9dd610c619c615a7c245fd8325b04e563d9857476788b722be4722e04d6ec12f"
+  },
+  "tsmc-currency": {
+    "amount": 2894308,
+    "candidate": 88268,
+    "period": "2024-12-31",
+    "unit": "NT$ millions",
+    "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312525083423/d896993d20f.htm",
+    "accession": "000119312525083423",
+    "sha256": "bbe81a955902c7eab535f3ad138ec328c2aaa363f228669ddb4f08b374842618",
+    "row": "Net revenue",
+    "header": " For the year ended December 31, 2022 2023 % Change in NT$from 2022 2024 % Change in NT$from 2023 NT$ NT$ NT$ US$ (in millions, except for percentages and wafer shipment)"
+  }
+}
