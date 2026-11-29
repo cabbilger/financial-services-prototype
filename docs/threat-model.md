@@ -129,3 +129,15 @@ Vector: golden values edited by an agent or an unreviewed change.
 ## Review
 Revisit this document whenever a new trust boundary is added (site, edge service, agent loop)
 and before each deployment phase.
+
+
+### T10. Page-count privacy and manipulation
+
+Tagged counts retain only tag, page and hour. Untagged counts retain limited network
+metadata and device class; rare combinations can still identify a visitor. Unknown
+paths are dropped and unknown tags are treated as untagged. Browser opt-out signals
+prevent sending. CORS is not authentication; forged requests remain possible despite
+approximate rate limiting. Only the owner can query D1, and small untagged country
+and organization groups are combined in reports. The hourly deletion job and D1
+backup window must be monitored; see ADR-0009. Cloudflare may process IP addresses
+at the edge even though the application does not write them to D1.

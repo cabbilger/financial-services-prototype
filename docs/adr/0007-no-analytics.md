@@ -1,6 +1,6 @@
 # ADR-0007: No analytics, cookies or third-party scripts
 
-- Status: Proposed
+- Status: Superseded by ADR-0009 for first-party page counts; no third-party scripts remain.
 - Date: 2026-11-28
 - Deciders: maintainer
 

@@ -45,6 +45,7 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run pyright
       - run: uv run pytest
+      - run: uv run pytest metrics/tests
       - name: Vulnerability audit (pip-audit on the locked, hashed requirements)
         run: |
           uv export --frozen --all-groups --format requirements-txt --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
@@ -71,3 +72,23 @@ jobs:
           npm run test:guest
           npm run test:assets
           npm run test:hosting
+
+  page-counts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Install pinned Worker test tools
+        working-directory: metrics
+        run: npm ci --ignore-scripts
+      - name: Test collection and privacy controls
+        working-directory: metrics
+        run: npm test
+      - name: Initialize local-only D1 schema
+        working-directory: metrics
+        run: npx wrangler d1 execute finance-workbench-metrics --local --file schema.sql

@@ -1,0 +1,216 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 4675b85..4867334 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -15,7 +15,7 @@ Liquidity Stress Test: a one-page web tool that shows how any organization close
+ 2. **Tests come first for engine changes.** Every expected result in SPEC.md is a Vitest test. Write or update the test before changing engine code. Never change a test's expected value to make it pass without asking me.
+ 3. **Money is in whole dollars** (integers). Round only for display.
+ 4. **Ship fictional data only.** Every built-in example is fictional; never use real fund, firm, investor or employer names or figures. Visitors may type their own figures: that input stays in the tab only, never stored, never sent.
+-5. **No network calls, no analytics, no cookies, no localStorage or sessionStorage,** and no user input in the URL.
++5. **No user inputs leave the browser; no cookies, localStorage or sessionStorage.** The approved page-count beacon sends only the allowlisted page, referrer domain, device class and optional link tag; never send financial inputs.
+ 6. **Stay in version 1 scope.** No AI features, CSV upload, accounts, or saving or sharing user inputs. Suggest them; don't build them.
+ 7. **Every displayed number must have a "Show the math" explanation** produced by the engine: formula, inputs and result.
+ 8. **Keep it accessible and responsive:** keyboard-usable, sufficient contrast, cards stack on mobile.
+diff --git a/SPEC.md b/SPEC.md
+index e9440fc..b9f09de 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -14,7 +14,7 @@ In scope:
+ - A "What this model ignores" box
+ - Two modes on one engine: the fund and a company (see "Company mode")
+ 
+-Out of scope for version 1: modes beyond the fund and the company (for example, a fund manager), CSV upload, AI Q&A, accounts, a backend, analytics.
++Out of scope for version 1: modes beyond the fund and the company (for example, a fund manager), CSV upload, AI Q&A, accounts, or sending financial inputs to a backend. The approved page-count beacon is described in the privacy note.
+ 
+ ## Page layout (top to bottom)
+ 1. **Headline:** "What breaks first when cash gets tight?" Subhead: "A liquidity stress test for a fictional hedge fund."
+@@ -125,7 +125,7 @@ Market impact beyond a flat haircut. Correlation between redemptions and further
+ ## Done means
+ - All the tests above pass.
+ - Page works on mobile and desktop.
+-- No network calls; nothing stored.
++- Financial inputs are never sent or stored; the page-count beacon is described in the privacy note.
+ - Loads in under 2 seconds.
+ - Deployed to Firebase Hosting.
+ 
+diff --git a/firebase.json b/firebase.json
+index 16dd4ed..649db9a 100644
+--- a/firebase.json
++++ b/firebase.json
+@@ -4,30 +4,70 @@
+       "target": "stress",
+       "public": "dist",
+       "cleanUrls": true,
+-      "ignore": ["**/.*", "shot-*.html"],
++      "ignore": [
++        "**/.*",
++        "shot-*.html"
++      ],
+       "headers": [
+         {
+           "source": "**",
+           "headers": [
+             {
+               "key": "Content-Security-Policy",
+-              "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
++              "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://metrics.burkebilger.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+             },
+-            { "key": "X-Content-Type-Options", "value": "nosniff" },
+-            { "key": "Referrer-Policy", "value": "no-referrer" },
+-            { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+-            { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+-            { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+-            { "key": "X-Robots-Tag", "value": "noindex" }
++            {
++              "key": "X-Content-Type-Options",
++              "value": "nosniff"
++            },
++            {
++              "key": "Referrer-Policy",
++              "value": "no-referrer"
++            },
++            {
++              "key": "Permissions-Policy",
++              "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
++            },
++            {
++              "key": "Strict-Transport-Security",
++              "value": "max-age=31536000; includeSubDomains"
++            },
++            {
++              "key": "Cross-Origin-Opener-Policy",
++              "value": "same-origin"
++            },
++            {
++              "key": "X-Robots-Tag",
++              "value": "noindex"
++            }
++          ]
++        },
++        {
++          "source": "**/*.js",
++          "headers": [
++            {
++              "key": "Cache-Control",
++              "value": "no-cache"
++            }
+           ]
+         },
+         {
+           "source": "/assets/**",
+-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
++          "headers": [
++            {
++              "key": "Cache-Control",
++              "value": "public, max-age=31536000, immutable"
++            }
++          ]
+         },
+         {
+           "source": "{/,**/*.html}",
+-          "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
++          "headers": [
++            {
++              "key": "Cache-Control",
++              "value": "no-cache"
++            }
++          ]
+         }
+       ]
+     }
+diff --git a/public/analytics.js b/public/analytics.js
+new file mode 100644
+index 0000000..5bf162c
+--- /dev/null
++++ b/public/analytics.js
+@@ -0,0 +1,8 @@
++(() => {
++  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1') return;
++  const data = {page:location.pathname, device:screen.width < 768 ? 'mobile' : 'desktop', referrer:''};
++  const tag = new URLSearchParams(location.search).get('r');
++  if (tag !== null && /^[a-z0-9-]{1,20}$/.test(tag)) data.tag = tag;
++  try { if (document.referrer) data.referrer = new URL(document.referrer).hostname.toLowerCase(); } catch { return; }
++  navigator.sendBeacon('https://metrics.burkebilger.com/v', new Blob([JSON.stringify(data)],{type:'text/plain'}));
++})();
+diff --git a/public/privacy.html b/public/privacy.html
+new file mode 100644
+index 0000000..5c452e0
+--- /dev/null
++++ b/public/privacy.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | Liquidity Stress Test</title><script src="/analytics.js" defer></script></head><body><main><h1>Privacy</h1><p>Page counts do not use cookies or store IP addresses. Do Not Track and Global Privacy Control prevent a count from being sent. Your financial inputs remain in your browser and are never sent.</p><p>Views without an approved link tag record the hour, site, permitted page, referrer domain, country, network organization and device class. Country and organization groups below five are combined as Other in reports.</p><p>Links I share may include a tag so I know which one was opened. Tagged views store only tag, page and hour. Tags and pages are restricted to configured lists; an invalid tag is treated as untagged. A tag can identify which shared link was opened, and small groups can identify visitors.</p><p>Live analytics rows are scheduled for deletion after 90 days; failures can delay deletion. Cloudflare free database backups may retain deleted records for up to seven additional days.</p><p><a href="/">Return to the stress test</a></p></main><footer>Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy.html">Privacy note</a></footer></body></html>
+diff --git a/src/analytics.test.ts b/src/analytics.test.ts
+new file mode 100644
+index 0000000..672e41a
+--- /dev/null
++++ b/src/analytics.test.ts
+@@ -0,0 +1,24 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { recordPageView } from './analytics';
++
++afterEach(() => vi.unstubAllGlobals());
++describe('page-count beacon', () => {
++  it('honors Global Privacy Control', () => {
++    const sendBeacon = vi.fn((_url: string, _body: Blob) => true);
++    vi.stubGlobal('navigator', { globalPrivacyControl: true, sendBeacon });
++    recordPageView();
++    expect(sendBeacon).not.toHaveBeenCalled();
++  });
++  it('sends only permitted metadata, never other query parameters', async () => {
++    const sendBeacon = vi.fn((_url: string, _body: Blob) => true);
++    vi.stubGlobal('navigator', { sendBeacon });
++    vi.stubGlobal('window', {});
++    vi.stubGlobal('screen', { width: 390 });
++    vi.stubGlobal('location', { pathname: '/', search: '?r=resume&amount=private' });
++    vi.stubGlobal('document', { referrer: 'https://example.org/path?private=value' });
++    recordPageView();
++    expect(sendBeacon).toHaveBeenCalledOnce();
++    const body = JSON.parse(await sendBeacon.mock.calls[0]![1].text());
++    expect(body).toEqual({ page: '/', device: 'mobile', referrer: 'example.org', tag: 'resume' });
++  });
++});
+diff --git a/src/analytics.ts b/src/analytics.ts
+new file mode 100644
+index 0000000..506a74f
+--- /dev/null
++++ b/src/analytics.ts
+@@ -0,0 +1,11 @@
++export function recordPageView(): void {
++  const nav = navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string };
++  if (nav.globalPrivacyControl === true || nav.doNotTrack === '1' || (window as Window & { doNotTrack?: string }).doNotTrack === '1' || nav.msDoNotTrack === '1') return;
++  const data: { page: string; device: string; referrer: string; tag?: string } = {
++    page: location.pathname, device: screen.width < 768 ? 'mobile' : 'desktop', referrer: '',
++  };
++  const tag = new URLSearchParams(location.search).get('r');
++  if (tag !== null && /^[a-z0-9-]{1,20}$/.test(tag)) data.tag = tag;
++  try { if (document.referrer) data.referrer = new URL(document.referrer).hostname.toLowerCase(); } catch { return; }
++  navigator.sendBeacon('https://metrics.burkebilger.com/v', new Blob([JSON.stringify(data)], { type: 'text/plain' }));
++}
+diff --git a/src/components/PageNotes.tsx b/src/components/PageNotes.tsx
+index ab3fdcc..ebb5999 100644
+--- a/src/components/PageNotes.tsx
++++ b/src/components/PageNotes.tsx
+@@ -33,6 +33,7 @@ export function Footer() {
+   return (
+     <footer className="footer">
+       <p>{UNIVERSAL_COPY.disclaimer}</p>
++      <p>Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy.html">Privacy note</a></p>
+       <p>
+         {f.builtBy} {f.name}. {f.bio}
+       </p>
+diff --git a/src/main.tsx b/src/main.tsx
+index 448d501..f6d9fdf 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -1,8 +1,11 @@
+ import { StrictMode } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import App from './App';
++import { recordPageView } from './analytics';
+ import './styles.css';
+ 
++recordPageView();
++
+ const root = document.getElementById('root');
+ if (!root) throw new Error('Missing #root element');
+ 

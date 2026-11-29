@@ -151,7 +151,22 @@ every response, and CI or a post-deploy check must assert them:
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: no-referrer` (or `strict-origin-when-cross-origin`)
-- No third-party scripts, fonts, analytics or CDNs: everything is self-hosted. Live model calls
+- No third-party scripts, fonts or CDNs: scripts are self-hosted. The approved first-party page-count collector is described in ADR-0009. Live model calls
   stay behind the owner-controlled switch, with keys held only in Worker secrets.
 
 There is no web surface yet, so these checks are recorded here but not yet run.
+
+
+## First-party page counts
+
+Tagged rows contain only a configured tag, configured page and hour. Untagged rows
+contain site, hour, configured page, referrer domain, country, network organization
+and device class. No raw IP address, full user agent, full referrer URL or visitor
+identifier is written to D1. The browser honors Do Not Track and Global Privacy Control.
+The Worker uses a keyed, daily-changing IP digest only in short-lived rate-limit state.
+The hourly retention job deletes live rows after 90 days; failures can delay deletion,
+and D1 Free time-travel backups may retain deleted rows for seven additional days.
+Small untagged country and organization report groups are combined into Other.
+A tag can identify which shared link was opened; metadata combinations may also be
+identifying. CORS and approximate rate limits do not prevent forged or inflated counts.
+See `docs/adr/0009-page-counts.md` for the full design and deployment prerequisites.
