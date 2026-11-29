@@ -7,5 +7,5 @@ one PR. It is not applied to the remote stress repository and is not deployed.
 
 After approval, check the stress repository is still at that revision, apply the patch,
 run its `npm test` and `npm run build`, and follow that repository's review and release
-process. In the isolated local checkout, the patch passed 283 tests and its build.
+process. On 2026-11-28 the patch passed 284 tests and its build.
 It adds only page metadata to the beacon; financial inputs remain in the browser.

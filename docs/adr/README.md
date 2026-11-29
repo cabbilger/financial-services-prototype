@@ -14,6 +14,7 @@ Status values: `Proposed`, `Accepted`, `Superseded by ADR-NNNN`, `Rejected`.
 | [0004](0004-in-browser-computation.md) | Heavy computation runs in the browser | Proposed |
 | [0005](0005-replay-by-default.md) | Public site replays recorded runs by default | Proposed |
 | [0006](0006-keyless-deploys.md) | Keyless deploys from CI only | Proposed |
-| [0007](0007-no-analytics.md) | No analytics, cookies or third-party scripts | Proposed |
+| [0007](0007-no-analytics.md) | No analytics, cookies or third-party scripts | Superseded by ADR-0010 |
 | [0008](0008-revenue-tag-candidates.md) | Revenue tag candidates and the bank/insurer exclusion | Accepted |
 | [0009](0009-fact-deduplication-and-derivation.md) | Fact de-duplication, restatements and derived Q4 | Accepted |
+| [0010](0010-first-party-page-counts.md) | First-party page counts | Accepted |

@@ -120,12 +120,12 @@ index 16dd4ed..649db9a 100644
      }
 diff --git a/public/analytics.js b/public/analytics.js
 new file mode 100644
-index 0000000..5bf162c
+index 0000000..4e04cdb
 --- /dev/null
 +++ b/public/analytics.js
 @@ -0,0 +1,8 @@
 +(() => {
-+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1') return;
++  if (navigator.webdriver === true || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1') return;
 +  const data = {page:location.pathname, device:screen.width < 768 ? 'mobile' : 'desktop', referrer:''};
 +  const tag = new URLSearchParams(location.search).get('r');
 +  if (tag !== null && /^[a-z0-9-]{1,20}$/.test(tag)) data.tag = tag;
@@ -134,17 +134,17 @@ index 0000000..5bf162c
 +})();
 diff --git a/public/privacy.html b/public/privacy.html
 new file mode 100644
-index 0000000..5c452e0
+index 0000000..6a192af
 --- /dev/null
 +++ b/public/privacy.html
 @@ -0,0 +1 @@
-+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | Liquidity Stress Test</title><script src="/analytics.js" defer></script></head><body><main><h1>Privacy</h1><p>Page counts do not use cookies or store IP addresses. Do Not Track and Global Privacy Control prevent a count from being sent. Your financial inputs remain in your browser and are never sent.</p><p>Views without an approved link tag record the hour, site, permitted page, referrer domain, country, network organization and device class. Country and organization groups below five are combined as Other in reports.</p><p>Links I share may include a tag so I know which one was opened. Tagged views store only tag, page and hour. Tags and pages are restricted to configured lists; an invalid tag is treated as untagged. A tag can identify which shared link was opened, and small groups can identify visitors.</p><p>Live analytics rows are scheduled for deletion after 90 days; failures can delay deletion. Cloudflare free database backups may retain deleted records for up to seven additional days.</p><p><a href="/">Return to the stress test</a></p></main><footer>Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy.html">Privacy note</a></footer></body></html>
++<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | Liquidity Stress Test</title><script src="/analytics.js" defer></script></head><body><main><h1>Privacy</h1><p>Page counts do not use cookies or store IP addresses. Do Not Track and Global Privacy Control prevent a count from being sent. Your financial inputs remain in your browser and are never sent.</p><p>Views without an approved link tag record the hour, site, permitted page, referrer domain, country, network organization and device class. Country and organization groups below five are combined as Other in reports.</p><p>Links I share may include a tag so I know which one was opened. Tagged views store only tag, page and hour. Tags and pages are restricted to configured lists; an invalid tag is treated as untagged. A tag can identify which shared link was opened, and small groups can identify visitors.</p><p>Records are deleted after 90 days by an hourly job. If that job fails, deletion can be delayed. Cloudflare's database backups may keep deleted records for up to 7 more days.</p><p>To skip automated traffic, the browser doesn't send a count when it reports being automated, and the collector discards requests whose browser identifier mentions a bot, crawler or spider. The browser identifier is checked, never stored.</p><p><a href="/">Return to the stress test</a></p></main><footer>Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy.html">Privacy note</a></footer></body></html>
 diff --git a/src/analytics.test.ts b/src/analytics.test.ts
 new file mode 100644
-index 0000000..672e41a
+index 0000000..59a9317
 --- /dev/null
 +++ b/src/analytics.test.ts
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,30 @@
 +import { afterEach, describe, expect, it, vi } from 'vitest';
 +import { recordPageView } from './analytics';
 +
@@ -153,6 +153,12 @@ index 0000000..672e41a
 +  it('honors Global Privacy Control', () => {
 +    const sendBeacon = vi.fn((_url: string, _body: Blob) => true);
 +    vi.stubGlobal('navigator', { globalPrivacyControl: true, sendBeacon });
++    recordPageView();
++    expect(sendBeacon).not.toHaveBeenCalled();
++  });
++  it('skips the beacon for automated browsers (navigator.webdriver)', () => {
++    const sendBeacon = vi.fn((_url: string, _body: Blob) => true);
++    vi.stubGlobal('navigator', { webdriver: true, sendBeacon });
 +    recordPageView();
 +    expect(sendBeacon).not.toHaveBeenCalled();
 +  });
@@ -171,13 +177,14 @@ index 0000000..672e41a
 +});
 diff --git a/src/analytics.ts b/src/analytics.ts
 new file mode 100644
-index 0000000..506a74f
+index 0000000..3ddc9af
 --- /dev/null
 +++ b/src/analytics.ts
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,12 @@
 +export function recordPageView(): void {
 +  const nav = navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string };
-+  if (nav.globalPrivacyControl === true || nav.doNotTrack === '1' || (window as Window & { doNotTrack?: string }).doNotTrack === '1' || nav.msDoNotTrack === '1') return;
++  // Skip automated browsers (best-effort bot filter, ADR-0010 in financial-services-prototype).
++  if (nav.webdriver === true || nav.globalPrivacyControl === true || nav.doNotTrack === '1' || (window as Window & { doNotTrack?: string }).doNotTrack === '1' || nav.msDoNotTrack === '1') return;
 +  const data: { page: string; device: string; referrer: string; tag?: string } = {
 +    page: location.pathname, device: screen.width < 768 ? 'mobile' : 'desktop', referrer: '',
 +  };

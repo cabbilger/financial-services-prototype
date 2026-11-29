@@ -1,7 +1,7 @@
 export function settingsFromEnv(env) {
   return {origins: JSON.parse(env.ALLOWED_ORIGINS), pages: JSON.parse(env.PAGE_PATHS), tags: JSON.parse(env.CAMPAIGN_TAGS)};
 }
-const MAX_BODY=512, TAG=/^[a-z0-9-]{1,20}$/;
+const MAX_BODY=512, TAG=/^[a-z0-9-]{1,20}$/, BOT_UA=/bot|crawler|spider/i;
 const enc=new TextEncoder();
 const response=(status,origin,body='')=>new Response(status===204?null:body,{status,headers:{...(origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{}),'Cache-Control':'no-store'}});
 async function readBody(request){
@@ -26,7 +26,8 @@ export async function handle(request,env,settings){
  if(request.method==='OPTIONS')return allowed?new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'content-type','Access-Control-Max-Age':'600','Vary':'Origin'}}):response(403);
  if(request.method!=='POST'||new URL(request.url).pathname!=='/v')return response(404);
  if(!allowed)return response(403);
- if(request.cf?.botManagement?.verifiedBot)return response(204,origin);
+ // Best-effort bot filter (ADR-0010): the user agent is tested, never stored.
+ if(BOT_UA.test(request.headers.get('user-agent')||''))return response(204,origin);
  if(!request.headers.get('cf-connecting-ip'))return response(403,origin);
  if(!env.RATE_SECRET || env.RATE_SECRET.length<32)return response(503,origin);
  const key=await crypto.subtle.importKey('raw',enc.encode(env.RATE_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);

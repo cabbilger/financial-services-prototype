@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parents[1]
 
 def test_report_suppresses_small_untagged_groups_only():
     db = sqlite3.connect(":memory:")
-    db.executescript((root / "schema.sql").read_text(encoding="utf-8-sig"))
+    db.executescript((root / "migrations" / "0001_initial.sql").read_text(encoding="utf-8-sig"))
     db.executemany(
         "INSERT INTO untagged VALUES (?,?,?,?,?,?,?)",
         [(0, "demo", "/", "", "US", "Common", "desktop")] * 5

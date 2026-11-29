@@ -28,7 +28,7 @@ be checked is not counted.
 2. **Model → tools.** Tool arguments come from a model that may have read injected text, so they're untrusted.
 3. **PyPI / GitHub Actions → build.** Third-party code runs in CI and on the developer's machine.
 4. **Contributor → `main`.** Code reaches `main` only through review and CI.
-5. **Visitor → site / edge service (later).** Anonymous and possibly hostile.
+5. **Visitor → site / edge service (later).** Unauthenticated and possibly hostile.
 
 ## Threats and controls
 
@@ -136,8 +136,9 @@ and before each deployment phase.
 Tagged counts retain only tag, page and hour. Untagged counts retain limited network
 metadata and device class; rare combinations can still identify a visitor. Unknown
 paths are dropped and unknown tags are treated as untagged. Browser opt-out signals
-prevent sending. CORS is not authentication; forged requests remain possible despite
+prevent sending. Bot filtering is best-effort (Bot Fight Mode, `navigator.webdriver`,
+a user-agent keyword drop with nothing stored). CORS is not authentication; forged requests remain possible despite
 approximate rate limiting. Only the owner can query D1, and small untagged country
 and organization groups are combined in reports. The hourly deletion job and D1
-backup window must be monitored; see ADR-0009. Cloudflare may process IP addresses
+backup window must be monitored; see ADR-0010. Cloudflare may process IP addresses
 at the edge even though the application does not write them to D1.
