@@ -2,6 +2,7 @@ name = "finance-workbench-metrics"
 main = "worker.mjs"
 compatibility_date = "2026-11-28"
 workers_dev = false
+preview_urls = false
 send_metrics = false
 [observability]
 enabled = false
