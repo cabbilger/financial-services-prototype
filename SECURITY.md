@@ -151,7 +151,33 @@ every response, and CI or a post-deploy check must assert them:
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: no-referrer` (or `strict-origin-when-cross-origin`)
-- No third-party scripts, fonts, analytics or CDNs: everything is self-hosted. Live model calls
+- No third-party scripts, fonts or CDNs: scripts are self-hosted. The approved first-party page-count collector is described in ADR-0010. Live model calls
   stay behind the owner-controlled switch, with keys held only in Worker secrets.
 
 There is no web surface yet, so these checks are recorded here but not yet run.
+
+
+## First-party page counts
+Design: `docs/adr/0010-first-party-page-counts.md`. Collector: `metrics/` (Cloudflare Worker
+and D1, free plan).
+
+- **Stored:** tagged rows hold only a configured tag, configured page and hour. Untagged rows
+  hold site, hour, configured page, referrer domain, country, network organization and device
+  class. No IP address, full user agent, full referrer URL or visitor identifier is written to
+  D1 (`worker.test.mjs`, `test_config.py`).
+- **Opt-out:** the browser sends nothing under Do Not Track or Global Privacy Control.
+- **Origins:** production `wrangler.toml` allows exactly `https://evals.burkebilger.com` and
+  `https://stress.burkebilger.com`. Localhost origins exist only in `wrangler.dev.toml`, which
+  is never deployed (`test_production_origins_are_exactly_the_two_sites`).
+- **Rate limiting:** a keyed digest of the IP that changes daily, held only in Cloudflare's
+  short-lived rate-limit state. Approximate, and CORS isn't authentication, so forged or
+  inflated counts remain possible.
+- **Bots (best-effort):** zone-level Bot Fight Mode; the client skips the beacon when
+  `navigator.webdriver` is true; the Worker drops requests whose user agent matches
+  `bot|crawler|spider` and never stores the user agent. Cloudflare's verified-bot signal needs
+  paid Bot Management and isn't used. Bots that hide these signals are still counted.
+- **Retention:** an hourly job deletes rows after 90 days. Failed jobs can delay deletion, and
+  D1 backups (Time Travel) may keep deleted rows for up to 7 more days.
+- **Reports:** owner-only (`metrics/report.sql`, run with Wrangler); untagged country and
+  organization groups under 5 fold into Other. Tagged results aren't suppressed, so a tag can
+  identify which shared link was opened; rare metadata combinations may also identify a visitor.

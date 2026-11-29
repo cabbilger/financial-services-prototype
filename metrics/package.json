@@ -1,0 +1,1 @@
+{"name":"workbench-page-counts","private":true,"type":"module","devDependencies":{"wrangler":"4.169.0"},"scripts":{"test":"node --test tests/*.test.mjs","test:local":"node --test --test-timeout=180000 tests/local.integration.mjs"}}

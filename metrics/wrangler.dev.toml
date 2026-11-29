@@ -1,0 +1,22 @@
+# DEV ONLY. Used by `wrangler dev -c wrangler.dev.toml` and the local integration tests.
+# Never deploy this file: it allows localhost origins. Production config is wrangler.toml.
+# PAGE_PATHS and CAMPAIGN_TAGS must match wrangler.toml (checked by tests/test_config.py).
+name = "finance-workbench-metrics-dev"
+main = "worker.mjs"
+compatibility_date = "2026-11-28"
+workers_dev = false
+send_metrics = false
+[observability]
+enabled = false
+[vars]
+ALLOWED_ORIGINS = '{"http://localhost:5173":"stress","http://localhost:4173":"stress","http://127.0.0.1:5055":"workbench","http://localhost:5055":"workbench"}'
+PAGE_PATHS = '["/","/demo/","/demo/amazon.html","/demo/apple.html","/demo/benchmarks.html","/demo/explorer.html","/privacy.html"]'
+CAMPAIGN_TAGS = '["test-ops-1","test-fin-1","gdm-1","gdm-2","gdm-3","ant-1","ant-2","ant-3","oai-1","oai-2","oai-3","rec-1","rec-2","rec-3","rec-4","rec-5","app-1","app-2","app-3","app-4","app-5","resume","sig"]'
+[[d1_databases]]
+binding = "DB"
+database_name = "finance-workbench-metrics-dev"
+database_id = "00000000-0000-0000-0000-000000000000"
+[[ratelimits]]
+name = "RATE"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
