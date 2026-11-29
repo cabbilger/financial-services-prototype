@@ -182,3 +182,36 @@ and D1, free plan).
 - **Reports:** owner-only (`metrics/report.sql`, run with Wrangler); untagged country and
   organization groups under 5 fold into Other. Tagged results aren't suppressed, so a tag can
   identify which shared link was opened; rare metadata combinations may also identify a visitor.
+
+## Workstream 0.4: Workbench npm audit (2026-11-29)
+
+`npm audit` reported 14 moderate package findings in the locked `recruiter-demo` tree.
+Every path starts at the direct dev dependency `firebase-tools@15.37.0`; it runs
+the local Hosting emulator. `npm audit --omit=dev` reported zero findings.
+The site ships the static `public/` directory. The asset builder bundles local
+site scripts with esbuild and does not include Firebase CLI code.
+
+| Package | Path under `recruiter-demo` (deduplicated) | Browser exposure | Disposition |
+|---|---|---|---|
+| `firebase-tools` | `firebase-tools` | Dev-only | Parent of remaining emulator findings |
+| `@google-cloud/pubsub` | `firebase-tools → @google-cloud/pubsub` | Dev-only | Inherits the OpenTelemetry finding |
+| `@opentelemetry/core` | `firebase-tools → @google-cloud/pubsub → @opentelemetry/core` | Dev-only | Patched release needs a major update beyond Pub/Sub's range |
+| `archiver` | `firebase-tools → archiver` | Dev-only | Inherits the glob finding |
+| `archiver-utils` | `firebase-tools → archiver → archiver-utils`; also through `zip-stream` | Dev-only | Inherits the glob finding |
+| `exegesis` | `firebase-tools → exegesis` | Dev-only | Inherits the glob finding |
+| `gaxios` | `firebase-tools → gaxios` | Dev-only | Inherits findings through `uuid` and `rimraf` |
+| `gcp-metadata` | `firebase-tools → @google-cloud/pubsub → google-gax → google-auth-library → gcp-metadata` | Dev-only | Cleared by compatible lockfile re-resolution |
+| `glob` | `firebase-tools → glob`; also through `archiver-utils`, `exegesis`, and `rimraf` | Dev-only | Patched release exceeds the existing dependency ranges |
+| `google-gax` | `firebase-tools → @google-cloud/pubsub → google-gax` | Dev-only | Inherits the rimraf finding |
+| `minimatch` | `firebase-tools → glob → minimatch` | Dev-only | Patched release exceeds glob's dependency range |
+| `rimraf` | `firebase-tools → gaxios → rimraf`; also through `@google-cloud/pubsub → google-gax` | Dev-only | Inherits the glob finding |
+| `uuid` | `firebase-tools → gaxios → uuid` | Dev-only | Patched release exceeds gaxios's dependency range |
+| `zip-stream` | `firebase-tools → archiver → zip-stream` | Dev-only | Inherits the archiver-utils finding |
+
+A non-forced npm audit fix reduced the total from 14 to 13 by re-resolving
+`gcp-metadata` within its existing range. For the remaining findings, npm's
+top-level suggestion is Firebase CLI 13.11.2, a major downgrade from the
+current 15.37.0. The latest Firebase CLI release is already pinned. The
+emulator accepts only the demo project's local requests in CI. Keep the
+residual findings documented and recheck the dependency paths when Dependabot
+proposes the next Firebase CLI update.
