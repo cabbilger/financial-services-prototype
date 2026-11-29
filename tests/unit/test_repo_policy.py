@@ -60,7 +60,14 @@ def test_least_privilege_and_safe_triggers(wf: Path) -> None:
     }, names
     # Ignore comments so the policy notes in the workflow header don't trip the check.
     code = "\n".join(line.split("#", 1)[0] for line in wf.read_text(encoding="utf-8").splitlines())
-    assert "secrets." not in code, "CI must not use secrets"
+    if wf.name == "metrics-deploy.yml":
+        assert names == {"workflow_dispatch"}
+        job = data["jobs"]["verify"]
+        assert job["if"] == "github.ref == 'refs/heads/main'"
+        assert job["environment"] == "metrics-production"
+        assert re.findall(r"secrets\.([A-Z_]+)", code) == ["CLOUDFLARE_API_TOKEN"]
+    else:
+        assert "secrets." not in code, "CI must not use secrets"
     assert "pull_request_target" not in code
 
 
@@ -135,6 +142,7 @@ def test_no_secret_like_files_tracked() -> None:
 # The only elevated permissions any job may request, and where.
 ALLOWED_JOB_PERMISSIONS: dict[str, dict[str, set[str]]] = {
     "ci.yml": {},
+    "metrics-deploy.yml": {},
     "codeql.yml": {"security-events": {"write"}},
     "scorecard.yml": {"security-events": {"write"}, "id-token": {"write"}},
     "release.yml": {"contents": {"write"}, "id-token": {"write"}, "attestations": {"write"}},
