@@ -1,3 +1,5 @@
+import { showCheck } from "./icons.mjs";
+
 ﻿const find = selector => document.querySelector(selector);
 const format = new Intl.NumberFormat("en-US");
 const definitions = {
@@ -7,10 +9,14 @@ const definitions = {
 };
 function element(tag, text, className) { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; return node; }
 async function start() {
-  const response = await fetch("amazon-review.json");
+  const response = await fetch("/demo/amazon-review.json");
   if (!response.ok) throw new Error("Evidence unavailable");
   const evidence = await response.json();
   const references = [];
+  const target = evidence.measures.find(measure => measure.id === evidence.requested_measure_id);
+  const { operating_cash_flow, cash_capex, lease_principal, financing_principal } = evidence.inputs;
+  showCheck('definition', target?.id === 'repayments' && target.label === definitions.repayments.slice(0, -1));
+  showCheck('arithmetic', operating_cash_flow + cash_capex + lease_principal + financing_principal === target?.amount);
   function inspect(measure, moveFocus = false) {
     for (const [id, button] of references) button.setAttribute("aria-pressed", String(id === measure.id));
     find("#source-cell").replaceChildren(element("dt", measure.label), element("dd", `$${format.format(measure.amount)} million`, "amount"), element("dd", "Year ended December 31, 2024 · annual column", "meta"));

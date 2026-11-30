@@ -5,17 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://metrics.burkebilger.com;  object-src 'none'; base-uri 'none'"><title>Finance Eval Workbench</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="/assets/explorer.e5e02cb890b6e3c2.js" defer></script>
-<script src="/assets/analytics.c21f66e79f047764.js" defer></script></head>
+  <link rel="stylesheet" href="/demo/styles.css">
+  <script src="/assets/explorer.8e4791dbdc00a970.js" defer></script>
+<script src="/assets/analytics.c21f66e79f047764.js" defer></script><link rel="stylesheet" href="/workbench-shell.css"></head>
 <body>
-  <header><div class="frame masthead"><span>Finance Eval Workbench</span><span>Recorded SEC data</span></div></header>
-  <main class="frame">
+  <header class="wb-header"><a class="wb-brand" href="/"><span class="wb-icon" data-icon="chart-no-axes-column" data-size="20" aria-hidden="true"><!-- @license lucide-static v1.77.0 - ISC -->
+<svg aria-hidden="true" focusable="false"
+  class="lucide lucide-chart-no-axes-column"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 21v-6" />
+  <path d="M12 21V3" />
+  <path d="M19 21V9" />
+</svg></span> Finance Eval Workbench</a><nav aria-label="Workbench"><a href="/">Home</a><a href="/cases/amazon">Amazon</a><a href="/cases/apple-ltm">Apple LTM</a><a href="/cases/axon-restatement">Axon</a><a href="/cases/malibu-ebitda">Malibu</a><a href="/benchmarks">Benchmarks</a><a href="/methodology">Methodology</a><a href="/explorer" aria-current="page">Filing explorer</a></nav></header>
+  <main class="frame wb-explorer">
     <h1>SEC filing explorer</h1>
     <p class="intro">Replay a company lookup, a filing history, and a filing’s archive using recorded SEC responses.</p>
     <div class="controls">
       <label>Company <select id="company"><option value="AAPL">Apple · AAPL</option><option value="ADM">Archer-Daniels-Midland · ADM</option></select></label>
-      <a id="company-source" target="_blank" rel="noopener noreferrer">SEC ticker map ↗</a>
+      <a id="company-source" target="_blank" rel="noopener noreferrer">SEC ticker map <span class="wb-icon" data-icon="arrow-up-right" data-size="16" aria-hidden="true"><!-- @license lucide-static v1.77.0 - ISC -->
+<svg aria-hidden="true" focusable="false"
+  class="lucide lucide-arrow-up-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></span></a>
     </div>
     <p id="status" role="status">Loading replay…</p>
     <section aria-labelledby="history-heading">
@@ -26,11 +57,41 @@
     <section aria-labelledby="archive-heading">
       <h2 id="archive-heading">Filing archive</h2>
       <p id="archive-meta"></p>
-      <div class="links"><a id="primary" target="_blank" rel="noopener noreferrer">Open primary document ↗</a><a id="index" target="_blank" rel="noopener noreferrer">Open SEC archive index ↗</a></div>
+      <div class="links"><a id="primary" target="_blank" rel="noopener noreferrer">Open primary document <span class="wb-icon" data-icon="arrow-up-right" data-size="16" aria-hidden="true"><!-- @license lucide-static v1.77.0 - ISC -->
+<svg aria-hidden="true" focusable="false"
+  class="lucide lucide-arrow-up-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></span></a><a id="index" target="_blank" rel="noopener noreferrer">Open SEC archive index <span class="wb-icon" data-icon="arrow-up-right" data-size="16" aria-hidden="true"><!-- @license lucide-static v1.77.0 - ISC -->
+<svg aria-hidden="true" focusable="false"
+  class="lucide lucide-arrow-up-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></span></a></div>
       <details><summary id="document-count">Archive documents</summary><ul class="documents" id="documents"></ul></details>
       <details><summary>Tool output and provenance</summary><pre id="raw"></pre></details>
     </section>
     <footer>Engine revision <a id="revision"></a> · Phase 1B, Step 3</footer>
   </main>
-<footer class="privacy-footer">Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy.html">Privacy note</a></footer></body>
+<footer class="privacy-footer">Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy">Privacy note</a></footer></body>
 </html>

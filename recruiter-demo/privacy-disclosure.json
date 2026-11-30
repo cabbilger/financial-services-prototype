@@ -1,0 +1,7 @@
+[
+  "Page counts do not use cookies or store IP addresses. Counts are processed and stored by Cloudflare on my behalf. Do Not Track and Global Privacy Control prevent a count from being sent.",
+  "Views without an approved link tag record the hour, site, permitted page, referrer domain, country, network organization (such as an internet provider or company), and device class. In reports, countries and organizations with fewer than five views are combined as Other.",
+  "Links I share may include a tag so I know which one was opened. Tagged views store only tag, page and hour. Tags and pages are restricted to configured lists; an invalid tag is treated as untagged. A tag can identify which shared link was opened, and small groups can identify visitors.",
+  "Records are deleted after 90 days by an hourly job. If that job fails, deletion can be delayed. Cloudflare's database backups may keep deleted records for up to 7 more days.",
+  "To skip automated traffic, the browser doesn't send a count when it reports being automated, and the collector discards requests whose browser identifier mentions a bot, crawler or spider. The browser identifier is checked, never stored."
+]

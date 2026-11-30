@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
 test('landing has one Explore entry and no sign-in or visitor disclosure',async()=>{
  const html=await readFile(new URL('public/index.html',root),'utf8');
- assert.match(html,/href="demo\/amazon.html">Explore\s/);
+ assert.match(html,/href="\/cases\/amazon">Explore\s/);
  assert.doesNotMatch(html,/sign.?in|google|visitor|firestore/i);
 });
 test('public scripts contain no Firebase authentication or visitor-log implementation',async()=>{

@@ -32,6 +32,87 @@
         ],
         "regex": "^.*$"
       }
+    ],
+    "redirects": [
+      {
+        "destination": "/cases/axon-restatement",
+        "type": 301,
+        "regex": "^/demo/?$"
+      },
+      {
+        "destination": "/cases/amazon",
+        "type": 301,
+        "regex": "^/demo/amazon\\.html$"
+      },
+      {
+        "destination": "/cases/apple-ltm",
+        "type": 301,
+        "regex": "^/demo/apple\\.html$"
+      },
+      {
+        "destination": "/cases/axon-restatement",
+        "type": 301,
+        "regex": "^/demo/index\\.html$"
+      },
+      {
+        "destination": "/cases/malibu-ebitda",
+        "type": 301,
+        "regex": "^/demo/malibu-review\\.html$"
+      },
+      {
+        "regex": "^(/benchmarks\\.html|/demo/benchmarks(\\.html)?)/?$",
+        "destination": "/benchmarks",
+        "type": 301
+      },
+      {
+        "regex": "^(/explorer\\.html|/demo/explorer(\\.html)?)/?$",
+        "destination": "/explorer",
+        "type": 301
+      },
+      {
+        "regex": "^(/methodology\\.html|/demo/methodology(\\.html)?)/?$",
+        "destination": "/methodology",
+        "type": 301
+      },
+      {
+        "regex": "^(/privacy\\.html|/demo/privacy(\\.html)?)/?$",
+        "destination": "/privacy",
+        "type": 301
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/cases/amazon",
+        "destination": "/cases/amazon.html"
+      },
+      {
+        "source": "/cases/apple-ltm",
+        "destination": "/cases/apple-ltm.html"
+      },
+      {
+        "source": "/cases/axon-restatement",
+        "destination": "/cases/axon-restatement.html"
+      },
+      {
+        "source": "/cases/malibu-ebitda",
+        "destination": "/cases/malibu-ebitda.html"
+      },
+      {
+        "source": "/benchmarks",
+        "destination": "/demo/benchmarks.html"
+      },
+      {
+        "source": "/explorer",
+        "destination": "/demo/explorer.html"
+      },
+      {
+        "source": "/methodology",
+        "destination": "/methodology.html"
+      },
+      {
+        "source": "/privacy",
+        "destination": "/privacy.html"
+      }
     ]
   },
   "emulators": {

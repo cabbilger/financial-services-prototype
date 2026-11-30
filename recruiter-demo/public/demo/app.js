@@ -1,3 +1,4 @@
+import { icon } from "./icons.mjs";
 "use strict";
 
 const byId = (id) => document.getElementById(id);
@@ -35,7 +36,9 @@ function renderCase(replay) {
     }
     const documentCell = row.insertCell();
     if (filing.primary_document_url) {
-      documentCell.append(link("Open filing ↗", filing.primary_document_url));
+      const filingLink = link("Open filing ", filing.primary_document_url);
+      filingLink.append(icon("arrow"));
+      documentCell.append(filingLink);
     } else {
       documentCell.textContent = "Unavailable";
     }
@@ -52,7 +55,7 @@ function renderCase(replay) {
 }
 
 async function start() {
-  const response = await fetch("replay.json");
+  const response = await fetch("/demo/replay.json");
   if (!response.ok) throw new Error("Replay data unavailable");
   const replay = await response.json();
   const revision = byId("revision");
