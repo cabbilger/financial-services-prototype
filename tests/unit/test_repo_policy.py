@@ -65,10 +65,51 @@ def test_least_privilege_and_safe_triggers(wf: Path) -> None:
         job = data["jobs"]["verify"]
         assert job["if"] == "github.ref == 'refs/heads/main'"
         assert job["environment"] == "metrics-production"
-        assert re.findall(r"secrets\.([A-Z_]+)", code) == ["CLOUDFLARE_API_TOKEN"]
+        assert set(re.findall(r"secrets\.([A-Z_]+)", code)) == {"CLOUDFLARE_API_TOKEN"}
     else:
         assert "secrets." not in code, "CI must not use secrets"
     assert "pull_request_target" not in code
+
+
+# `wrangler deploy` that publishes: not `deployments`, not `--dry-run`.
+PUBLISH = re.compile(r"wrangler deploy(?![\w-]|\s+--dry-run)")
+
+
+def test_metrics_publish_is_main_only_environment_gated_and_after_dry_run() -> None:
+    wf = ROOT / ".github" / "workflows" / "metrics-deploy.yml"
+    data = _yaml(wf)
+    triggers: Any = data.get("on", data.get(True))
+    assert _trigger_names(triggers) == {"workflow_dispatch"}
+    assert triggers["workflow_dispatch"]["inputs"]["publish"]["default"] is False
+    assert set(data["jobs"]) == {"verify"}
+    job = data["jobs"]["verify"]
+    assert job["if"] == "github.ref == 'refs/heads/main'"
+    assert job["environment"] == "metrics-production"
+    assert "continue-on-error" not in job
+    steps: list[dict[str, Any]] = job["steps"]
+    runs = [str(s.get("run", "")) for s in steps]
+    dry = [i for i, r in enumerate(runs) if "wrangler deploy --dry-run" in r]
+    publish = [i for i, r in enumerate(runs) if PUBLISH.search(r)]
+    assert len(dry) == 1, "exactly one dry-run step"
+    assert len(publish) == 1, "exactly one publish step"
+    assert dry[0] < publish[0], "dry run must come before publish in the same job"
+    step = steps[publish[0]]
+    assert "continue-on-error" not in step
+    assert "continue-on-error" not in steps[dry[0]]
+    cond = str(step.get("if", ""))
+    for clause in (
+        "success()",
+        "github.event_name == 'workflow_dispatch'",
+        "github.ref == 'refs/heads/main'",
+        "inputs.publish",
+    ):
+        assert clause in cond, f"publish step must require {clause}"
+    assert "||" not in cond
+    assert "always()" not in cond
+    # No other workflow may publish the Worker.
+    for other in WORKFLOWS:
+        if other != wf:
+            assert not PUBLISH.search(other.read_text(encoding="utf-8")), other.name
 
 
 @pytest.mark.parametrize("wf", WORKFLOWS, ids=lambda p: p.name)
