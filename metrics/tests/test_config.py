@@ -10,8 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_campaign_tags_are_worker_configuration():
     config = tomllib.loads((ROOT / "wrangler.toml").read_text(encoding="utf-8-sig"))
     tags = json.loads(config["vars"]["CAMPAIGN_TAGS"])
-    assert len(tags) == len(set(tags)) == 24
+    assert len(tags) == len(set(tags)) == 25
     assert "zz-test" in tags
+    assert "broadridge" in tags
     assert all(re.fullmatch(r"[a-z0-9-]{1,20}", tag) for tag in tags)
 
 
