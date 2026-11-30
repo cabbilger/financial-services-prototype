@@ -5,6 +5,8 @@
 - Deciders: maintainer
 - Amended: 2026-11-30, the stress site moved from `https://stress.burkebilger.com` to `https://liquidity.burkebilger.com`; the old host
   301s to the new one and is no longer an allowed origin.
+- Amended: 2026-11-30, the landing page `https://burkebilger.com` joins as site `home`, with the same
+  tagged and untagged streams and its own privacy note.
 
 ## Context
 Release spec Workstream 0.2 asks for first-party page counts on this site
@@ -56,6 +58,6 @@ Headless browsers that hide `webdriver` and use a normal user agent will still b
   user-agent drop, retention cutoff, no IP or user agent in any write.
 - `metrics/tests/client.test.mjs`: DNT, GPC and `navigator.webdriver` respected; only allowed
   fields sent.
-- `metrics/tests/test_config.py`: production origins are exactly the two sites; no localhost.
+- `metrics/tests/test_config.py`: production origins are exactly the three sites; no localhost.
 - `metrics/tests/test_report.py`: small-group suppression in the owner report.
 - CI job `page-counts`.

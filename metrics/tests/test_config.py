@@ -28,9 +28,10 @@ def _load(name):
     return tomllib.loads((ROOT / name).read_text(encoding="utf-8-sig"))
 
 
-def test_production_origins_are_exactly_the_two_sites():
+def test_production_origins_are_exactly_the_three_sites():
     origins = json.loads(_load("wrangler.toml")["vars"]["ALLOWED_ORIGINS"])
     assert origins == {
+        "https://burkebilger.com": "home",
         "https://liquidity.burkebilger.com": "stress",
         "https://evals.burkebilger.com": "workbench",
     }

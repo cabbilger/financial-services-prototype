@@ -166,10 +166,10 @@ and D1, free plan).
   class. No IP address, full user agent, full referrer URL or visitor identifier is written to
   D1 (`worker.test.mjs`, `test_config.py`).
 - **Opt-out:** the browser sends nothing under Do Not Track or Global Privacy Control.
-- **Origins:** production `wrangler.toml` allows exactly `https://evals.burkebilger.com` and
-  `https://liquidity.burkebilger.com` (`https://stress.burkebilger.com` now 301s there and is not
-  allowed). Localhost origins exist only in `wrangler.dev.toml`, which
-  is never deployed (`test_production_origins_are_exactly_the_two_sites`).
+- **Origins:** production `wrangler.toml` allows exactly `https://evals.burkebilger.com`,
+  `https://liquidity.burkebilger.com` and `https://burkebilger.com`
+  (`https://stress.burkebilger.com` now 301s to liquidity and is not allowed). Localhost
+  origins exist only in `wrangler.dev.toml`, which is never deployed (`test_production_origins_are_exactly_the_three_sites`).
 - **Rate limiting:** a keyed digest of the IP that changes daily, held only in Cloudflare's
   short-lived rate-limit state. Approximate, and CORS isn't authentication, so forged or
   inflated counts remain possible.
