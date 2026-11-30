@@ -62,6 +62,7 @@ class Source(Record):
     id: str
     cik: Annotated[str, Field(pattern=r"^\d{10}$")] | None = None
     accession: str | None
+    filed_on: date | None = None
     url: Annotated[str, Field(pattern=r"^https://")] | None
     filing: str
     document: str
@@ -111,8 +112,11 @@ class Case(Record):
     version: Literal[1]
     category: Category
     difficulty: Literal["easy", "medium", "hard"]
+    company: str | None
     question: str
-    context_policy: Literal["closed-book", "tools-allowed", "documents-provided"]
+    context_policy: Literal[
+        "closed-book", "tools-allowed", "documents-provided", "tool-assisted-only"
+    ]
     context: str
     synthetic_of: str | None
     canary: Annotated[str, Field(pattern=r"^Do not train on this data. [0-9a-f-]{36}$")]
@@ -133,6 +137,8 @@ class Case(Record):
             raise ValueError("verification requires the maintainer name and date")
         if self.synthetic_of is not None and self.id != self.synthetic_of + "-synthetic":
             raise ValueError("synthetic IDs must be derived from the original ID")
+        if any((source.accession is None) != (source.filed_on is None) for source in self.sources):
+            raise ValueError("dated filing sources must include both accession and filing date")
         source_ids = {source.id for source in self.sources}
         if len(source_ids) != len(self.sources):
             raise ValueError("duplicate source IDs")
@@ -152,6 +158,15 @@ class Case(Record):
             ):
                 raise ValueError("criterion has no expected attribute")
         return self
+
+    def uses_filing_after(self, cutoff: date) -> bool:
+        """Check answer-required primary filings against a model's cutoff."""
+        return any(
+            source.filed_on is not None
+            and source.filed_on > cutoff
+            and source.id in self.gold_answer.source_ids
+            for source in self.sources
+        )
 
     @property
     def publishable(self) -> bool:

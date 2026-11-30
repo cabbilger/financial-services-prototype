@@ -306,6 +306,19 @@
           ],
           "title": "Accession"
         },
+        "filed_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filed On"
+        },
         "url": {
           "anyOf": [
             {
@@ -402,6 +415,17 @@
       "title": "Difficulty",
       "type": "string"
     },
+    "company": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Company"
+    },
     "question": {
       "title": "Question",
       "type": "string"
@@ -410,7 +434,8 @@
       "enum": [
         "closed-book",
         "tools-allowed",
-        "documents-provided"
+        "documents-provided",
+        "tool-assisted-only"
       ],
       "title": "Context Policy",
       "type": "string"
@@ -493,6 +518,7 @@
     "version",
     "category",
     "difficulty",
+    "company",
     "question",
     "context_policy",
     "context",

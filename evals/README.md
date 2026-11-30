@@ -1,4 +1,4 @@
-﻿# Finance Eval Workbench dataset
+# Finance Eval Workbench dataset
 
 Version 1 contains 16 filing and recorded-retrieval cases across all ten [failure
 categories](TAXONOMY.md), with a fictional variant for each. Each JSONL file contains
@@ -20,9 +20,23 @@ contract. The grader normalizes scales with Decimal, compares currencies separat
 and does not perform FX conversion. Judged explanation criteria are reserved for
 Workstream 5.
 
-Three cases use 2026 filings, including Apple FY2026 results and Axon's FY2025
-comparative. Compare the recorded filing dates with each selected model version's
-published training cutoff when those versions are chosen for Workstream 3.
+## Scoring conditions and recency
+
+The EDGAR retrieval-trap cases and their fictional variants are tool-assisted only.
+Use the pinned responses as tool outputs and exclude these four records from
+closed-book denominators with `cases_for_condition`.
+
+The [published cutoff references](model-cutoffs.json) are provisional comparison
+baselines for Workstream 3. No model runs have taken place. Gemini 3 Flash lists
+January 2025 and Gemini 3.6 Flash lists March 2026, with earlier coverage in some
+domains. For a month-only cutoff, use the month's last day conservatively.
+An original case counts as post-cutoff for a model if at least one filing required
+by its gold answer was filed after that date. API capture dates, distractors and
+fictional exhibits do not count. Recheck the baselines once the exact run models
+are selected.
+
+The [review table](verification/README.md) lists original filing cases first,
+then the recorded retrieval cases, then the fictional variants.
 
 ## Maintainer verification
 
