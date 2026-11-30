@@ -3,10 +3,12 @@
 - Status: Accepted
 - Date: 2026-11-28
 - Deciders: maintainer
+- Amended: 2026-11-30, the stress site moved from `https://stress.burkebilger.com` to `https://liquidity.burkebilger.com`; the old host
+  301s to the new one and is no longer an allowed origin.
 
 ## Context
 Release spec Workstream 0.2 asks for first-party page counts on this site
-(`https://evals.burkebilger.com`) and on `https://stress.burkebilger.com`, without cookies,
+(`https://evals.burkebilger.com`) and on `https://liquidity.burkebilger.com`, without cookies,
 third-party scripts or stored IP addresses. This supersedes ADR-0007 for that purpose only.
 Threat model row: T10.
 

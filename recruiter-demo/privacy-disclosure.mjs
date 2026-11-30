@@ -1,7 +1,7 @@
 ﻿import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const source = new URL('https://stress.burkebilger.com/privacy');
+const source = new URL('https://liquidity.burkebilger.com/privacy');
 const snapshot = new URL('./privacy-disclosure.json', import.meta.url);
 
 export async function readPrivacyDisclosure() {

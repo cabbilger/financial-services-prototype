@@ -26,7 +26,7 @@ Reviewers are evaluation researchers, finance subject-matter experts and AI prod
 - Production Firestore: set rules to deny all reads and writes if Firestore is otherwise unused. **Before deleting any stored visitor records, list what exists and ask the maintainer**; deletion is permanent.
 - Landing page: "Explore" is the only entry point; remove sign-in copy.
 
-### 0.2 First-party analytics (shared by this site and stress.burkebilger.com)
+### 0.2 First-party analytics (shared by this site and liquidity.burkebilger.com)
 - Collector: a Cloudflare Worker at `metrics.burkebilger.com` (free plan), single `POST /v` endpoint, storage in D1 or Analytics Engine with **90-day retention enforced automatically**.
 - Client: a few lines of first-party code using `navigator.sendBeacon` on page view. No cookies, no localStorage. Do not send when the browser signals Do Not Track or Global Privacy Control.
 - Allowlists: page paths and `r` tags must each match a configured allowlist; anything else is dropped (paths) or stored as no tag (tags).
