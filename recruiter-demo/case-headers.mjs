@@ -1,4 +1,4 @@
-﻿import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { malibuRows, malibuReported, malibuSource, malibuPeriod } from './public/demo/reconciliation.mjs';
 
 const json = async name => JSON.parse(await readFile(new URL('./public/demo/' + name, import.meta.url), 'utf8'));
@@ -50,7 +50,7 @@ const cases = {
 export function caseHeader(slug) {
   const { period, title, figures, evidence } = cases[slug];
   return `<section class="wb-case-header" aria-labelledby="case-title">
-      <p class="eyebrow">${period}</p>
+      <p class="eyebrow">${period.toUpperCase()}</p>
       <h1 id="case-title">${title}</h1>
       <div class="wb-case-summary">
         <dl class="wb-case-figures">
