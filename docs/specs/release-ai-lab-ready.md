@@ -37,7 +37,7 @@ Reviewers are evaluation researchers, finance subject-matter experts and AI prod
 - Protection: CORS limited to the two site origins; strict schema validation with size limits; per-IP rate limiting without storing IPs; drop requests Cloudflare flags as bots.
 - CSP: keep `script-src 'self'`; add only `connect-src https://metrics.burkebilger.com`.
 - Owner view: private report (CLI script or Cloudflare dashboard query), not on the public site: visits by day, page, tag, country and organization (with the suppression rule).
-- Disclosure: footer on both sites: "Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened." linking to a short privacy note describing both streams accurately. Do not use the word "anonymous" anywhere.
+- Disclosure: footer on both sites: "Page counts with no cookies and no IP addresses. Shared links may include a tag that shows which one was opened." linking to a short privacy note describing both streams accurately. Do not use the word "anonymous" anywhere.
 - Tests: schema rejection, path and tag allowlists, CORS, retention, suppression in reports, DNT/GPC respected, and a test that fails if any stored field could link visits or store an IP.
 - Documentation: an ADR for the analytics design; SECURITY.md and the threat model updated.
 - DNS: tell the maintainer exactly which record to add in Cloudflare for `metrics.burkebilger.com`.
