@@ -29,8 +29,10 @@ def _load(name):
 
 
 def test_production_origins_are_exactly_the_two_sites():
+    # stress.burkebilger.com stays only until its 301 to liquidity.burkebilger.com is verified.
     origins = json.loads(_load("wrangler.toml")["vars"]["ALLOWED_ORIGINS"])
     assert origins == {
+        "https://liquidity.burkebilger.com": "stress",
         "https://stress.burkebilger.com": "stress",
         "https://evals.burkebilger.com": "workbench",
     }

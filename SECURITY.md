@@ -167,7 +167,8 @@ and D1, free plan).
   D1 (`worker.test.mjs`, `test_config.py`).
 - **Opt-out:** the browser sends nothing under Do Not Track or Global Privacy Control.
 - **Origins:** production `wrangler.toml` allows exactly `https://evals.burkebilger.com` and
-  `https://stress.burkebilger.com`. Localhost origins exist only in `wrangler.dev.toml`, which
+  `https://liquidity.burkebilger.com`, plus `https://stress.burkebilger.com` only until its
+  301 to the new host is verified. Localhost origins exist only in `wrangler.dev.toml`, which
   is never deployed (`test_production_origins_are_exactly_the_two_sites`).
 - **Rate limiting:** a keyed digest of the IP that changes daily, held only in Cloudflare's
   short-lived rate-limit state. Approximate, and CORS isn't authentication, so forged or

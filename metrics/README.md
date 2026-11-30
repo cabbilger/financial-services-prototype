@@ -7,7 +7,8 @@ report endpoint.
 ## Files
 - `worker.mjs`: validation, CORS, rate limiting, bot filter, writes, hourly 90-day purge.
 - `wrangler.toml`: **production** config. Allowed origins are exactly
-  `https://evals.burkebilger.com` and `https://stress.burkebilger.com`; page and tag
+  `https://evals.burkebilger.com` and `https://liquidity.burkebilger.com`, plus
+  `https://stress.burkebilger.com` until its redirect to the new host is verified; page and tag
   allowlists live here, not in the Worker source.
 - `wrangler.dev.toml`: **dev only**, with localhost origins. Never deploy it.
 - `migrations/`: D1 schema, applied with `wrangler d1 migrations apply`.

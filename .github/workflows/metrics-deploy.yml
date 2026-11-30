@@ -1,6 +1,13 @@
-name: Verify metrics deployment
+name: Verify and publish metrics deployment
+# Manual only, from main only, in the metrics-production environment.
+# The dry run always runs first; publish runs only when it passes and `publish` is ticked.
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the Worker after the dry run passes"
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -33,3 +40,10 @@ jobs:
           fi
           npx --no-install wrangler deployments list >/dev/null
           npx --no-install wrangler deploy --dry-run
+      - name: Publish the Worker
+        if: success() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: npx --no-install wrangler deploy
