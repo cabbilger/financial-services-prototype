@@ -58,6 +58,26 @@
         "destination": "/cases/malibu-ebitda",
         "type": 301,
         "regex": "^/demo/malibu-review\\.html$"
+      },
+      {
+        "regex": "^(/benchmarks\\.html|/demo/benchmarks(\\.html)?)/?$",
+        "destination": "/benchmarks",
+        "type": 301
+      },
+      {
+        "regex": "^(/explorer\\.html|/demo/explorer(\\.html)?)/?$",
+        "destination": "/explorer",
+        "type": 301
+      },
+      {
+        "regex": "^(/methodology\\.html|/demo/methodology(\\.html)?)/?$",
+        "destination": "/methodology",
+        "type": 301
+      },
+      {
+        "regex": "^(/privacy\\.html|/demo/privacy(\\.html)?)/?$",
+        "destination": "/privacy",
+        "type": 301
       }
     ],
     "rewrites": [
@@ -76,6 +96,22 @@
       {
         "source": "/cases/malibu-ebitda",
         "destination": "/cases/malibu-ebitda.html"
+      },
+      {
+        "source": "/benchmarks",
+        "destination": "/demo/benchmarks.html"
+      },
+      {
+        "source": "/explorer",
+        "destination": "/demo/explorer.html"
+      },
+      {
+        "source": "/methodology",
+        "destination": "/methodology.html"
+      },
+      {
+        "source": "/privacy",
+        "destination": "/privacy.html"
       }
     ]
   },

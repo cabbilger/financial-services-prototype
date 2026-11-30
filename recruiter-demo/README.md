@@ -14,3 +14,10 @@ The maintainer-directed Firestore record deletion and deny-all rules were perfor
 an earlier session, before this specification existed. As of the latest read-only
 check, the retired collection contains zero documents and its deployed rules deny all
 browser access. No additional data deletion is part of this PR.
+
+The shared page-count disclosure uses the approved stress-site privacy page as its canonical
+source. The workbench build renders the checked-in UTF-8 snapshot, so local builds need no
+network. CI compares the snapshot with the canonical page and fails if the shared copy changes.
+After an approved change to the stress notice is live, run
+`node privacy-disclosure.mjs --sync` from this directory and review the snapshot diff.
+The calculator-specific sentence stays on the stress site.

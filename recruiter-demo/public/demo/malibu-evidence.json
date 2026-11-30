@@ -1,0 +1,59 @@
+{
+  "company": "Malibu Boats",
+  "period": "2024-06-30",
+  "source": "https://www.sec.gov/Archives/edgar/data/1590976/000159097624000070/exhibit991-4q2024earningre.htm",
+  "units": "USD thousands",
+  "reportedAdjustedEbitda": 82237,
+  "rows": [
+    {
+      "label": "Net (loss) income",
+      "value": -56443
+    },
+    {
+      "label": "(Benefit) provision for income taxes",
+      "value": -1342
+    },
+    {
+      "label": "Interest (income) expense",
+      "value": 1842
+    },
+    {
+      "label": "Depreciation",
+      "value": 26178
+    },
+    {
+      "label": "Amortization",
+      "value": 6811
+    },
+    {
+      "label": "Goodwill and other intangible asset impairment",
+      "value": 88389,
+      "note": "1"
+    },
+    {
+      "label": "Abandonment of construction in process",
+      "value": 8735,
+      "note": "2"
+    },
+    {
+      "label": "Litigation settlement",
+      "value": 0,
+      "note": "3"
+    },
+    {
+      "label": "Professional fees",
+      "value": 3096,
+      "note": "4"
+    },
+    {
+      "label": "Stock-based compensation expense",
+      "value": 4935,
+      "note": "5"
+    },
+    {
+      "label": "Adjustments to tax receivable agreement liability",
+      "value": 36,
+      "note": "6"
+    }
+  ]
+}

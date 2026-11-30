@@ -29,3 +29,6 @@ data/
 *.pfx
 secrets.*
 credentials*.json
+
+# Local review screenshots
+/.checkpoint-screenshots/

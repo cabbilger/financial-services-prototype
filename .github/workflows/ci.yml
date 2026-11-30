@@ -71,6 +71,7 @@ jobs:
           npm run build
           npm run test:guest
           npm run test:assets
+          node privacy-disclosure.mjs --check
           npm run test:hosting
 
   page-counts:

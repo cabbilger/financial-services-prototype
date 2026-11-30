@@ -40,3 +40,12 @@ test('hosting revalidates HTML and all JavaScript', async () => {
   assert.ok(headers.some(header => header.key.toLowerCase() === 'cache-control' && header.value === 'no-cache'));
   assert.ok(headers.some(header => header.key.toLowerCase() === 'content-security-policy' && header.value === "script-src 'self'"));
 });
+
+test('every HTML page is valid UTF-8 and has no corrupted punctuation', async () => {
+  const pages = (await readdir(publicRoot, { recursive: true })).filter(path => path.endsWith('.html'));
+  const utf8 = new TextDecoder('utf-8', { fatal: true });
+  for (const page of pages) {
+    const html = utf8.decode(await readFile(new URL(page, publicRoot)));
+    assert.doesNotMatch(html, /\p{L}\?\p{L}|\uFFFD|&#(?:65533|xFFFD);/iu, page);
+  }
+});

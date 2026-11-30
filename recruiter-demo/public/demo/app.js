@@ -55,7 +55,7 @@ function renderCase(replay) {
 }
 
 async function start() {
-  const response = await fetch("replay.json");
+  const response = await fetch("/demo/replay.json");
   if (!response.ok) throw new Error("Replay data unavailable");
   const replay = await response.json();
   const revision = byId("revision");

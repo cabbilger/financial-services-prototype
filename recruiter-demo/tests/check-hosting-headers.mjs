@@ -7,6 +7,14 @@ const redirects = new Map([
   ['/demo/amazon.html', '/cases/amazon'],
   ['/demo/apple.html', '/cases/apple-ltm'],
   ['/demo/malibu-review.html', '/cases/malibu-ebitda'],
+  ['/demo/benchmarks.html', '/benchmarks'],
+  ['/benchmarks.html', '/benchmarks'],
+  ['/demo/explorer.html', '/explorer'],
+  ['/explorer.html', '/explorer'],
+  ['/demo/methodology.html', '/methodology'],
+  ['/methodology.html', '/methodology'],
+  ['/demo/privacy.html', '/privacy'],
+  ['/privacy.html', '/privacy'],
 ]);
 
 for (const [from, to] of redirects) {
@@ -16,8 +24,7 @@ for (const [from, to] of redirects) {
 }
 
 let sharedNavigation;
-for (const path of ['/', ...new Set(redirects.values()), '/demo/benchmarks.html',
-  '/methodology.html', '/demo/explorer.html', '/privacy.html', '/demo/amazon-review.mjs']) {
+for (const path of ['/', ...new Set(redirects.values()), '/demo/amazon-review.mjs']) {
   const response = await fetch(host + path);
   assert.equal(response.status, 200, path);
   assert.equal(response.headers.get('cache-control'), 'no-cache', path);
@@ -32,6 +39,11 @@ for (const path of ['/', ...new Set(redirects.values()), '/demo/benchmarks.html'
   sharedNavigation ??= normalized;
   assert.equal(normalized, sharedNavigation, path);
   if (path.startsWith('/cases/')) {
+    const caseHeader = /<section class="wb-case-header"[\s\S]*?<\/section>/.exec(html)?.[0];
+    assert.ok(caseHeader, path);
+    assert.equal((caseHeader.match(/<dd>/g) ?? []).length, 2, path);
+    assert.match(caseHeader, /<a id="export"[^>]* download>Export evidence/, path);
+    assert.doesNotMatch(html, /id="run-audit"|id="scenario"/, path);
     assert.deepEqual([...html.matchAll(/data-case-panel="([^"]+)"/g)].map(match => match[1]),
       ['source', 'finding', 'verification', 'trace'], path);
   }

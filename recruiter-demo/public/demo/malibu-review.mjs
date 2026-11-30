@@ -30,13 +30,6 @@ function showSource(row) {
   );
 }
 
-for (const [label, value] of [
-  ["GAAP net loss", malibuRows[0].value], ["Calculated adjusted EBITDA", total],
-]) {
-  const card = element("div", "", "metric");
-  card.append(element("p", label), element("strong", `${value < 0 ? "−" : ""}$${(Math.abs(value) / 1000).toFixed(3)}M`));
-  document.querySelector("#headline").append(card);
-}
 for (const row of [...malibuRows, reported]) {
   const tr = element("tr", "", row === reported ? "total-row" : "");
   const label = element("th", row.label);
@@ -59,5 +52,4 @@ showCheck('arithmetic', total === malibuReported);
 status.replaceChildren(checkStatus(total === malibuReported ? 'pass' : 'fail',
   total === malibuReported ? 'Ties to filing' : 'Reconciliation mismatch'));
 status.classList.toggle("warn", total !== malibuReported);
-document.querySelector("#headline").hidden = false;
 document.querySelector("#bridge").hidden = false;

@@ -12,7 +12,6 @@ try {
  showCheck('period', annual.start === prior.start && prior.end < annual.end &&
   nextDay === current.start && current.end === data.period_end && annual.end < current.end);
  showCheck('arithmetic', computed.toString() === data.ltm);
- $('#ltm-heading').textContent = '$' + (Number(computed) / 1000).toLocaleString('en-US', {minimumFractionDigits:3, maximumFractionDigits:3}) + 'B in trailing revenue';
  $('#ltm-bridge').textContent = 'Annual + current nine months - prior nine months = $' + computed.toLocaleString('en-US') + 'M';
  const buttons = data.inputs.map((input, index) => {
   const button = document.createElement('button'); button.type='button'; button.className='measure-row';

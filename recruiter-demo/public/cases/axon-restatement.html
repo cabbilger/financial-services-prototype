@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';  style-src 'self'; connect-src 'self' https://metrics.burkebilger.com; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>Axon Review | Finance Eval Workbench</title>
   <link rel="stylesheet" href="/demo/workbench.css">
-  <script src="/assets/workbench.e700a464eb184f0f.js" defer></script>
+  <script src="/assets/workbench.f8d68e8b30a04b30.js" defer></script>
 
 <script src="/assets/analytics.c21f66e79f047764.js" defer></script><link rel="stylesheet" href="/workbench-shell.css"></head>
 <body>
@@ -28,17 +28,35 @@
   <path d="M5 21v-6" />
   <path d="M12 21V3" />
   <path d="M19 21V9" />
-</svg></span> Finance Eval Workbench</a><nav aria-label="Workbench"><a href="/">Home</a><a href="/cases/amazon">Amazon</a><a href="/cases/apple-ltm">Apple LTM</a><a href="/cases/axon-restatement" aria-current="page">Axon</a><a href="/cases/malibu-ebitda">Malibu</a><a href="/demo/benchmarks.html">Benchmarks</a><a href="/methodology.html">Methodology</a><a href="/demo/explorer.html">Filing explorer</a></nav></header>
+</svg></span> Finance Eval Workbench</a><nav aria-label="Workbench"><a href="/">Home</a><a href="/cases/amazon">Amazon</a><a href="/cases/apple-ltm">Apple LTM</a><a href="/cases/axon-restatement" aria-current="page">Axon</a><a href="/cases/malibu-ebitda">Malibu</a><a href="/benchmarks">Benchmarks</a><a href="/methodology">Methodology</a><a href="/explorer">Filing explorer</a></nav></header>
   <main class="workspace wb-case" id="main">
-    <div class="page-top">
-      <div><div class="eyebrow">AXON ENTERPRISE <span> / </span> NASDAQ: AXON</div><h1 class="visually-hidden">Axon FY2024 liabilities restatement</h1><div class="headline-figures" aria-label="Key findings"><div><button class="headline-cite" data-hero-note type="button">+$680.3M</button><span>Current liabilities</span></div><div><button class="headline-cite" data-hero-note type="button">$0</button><span>Change in total liabilities</span></div></div><p>FY2024 <span>·</span> As of December 31, 2024 <span>·</span> Public SEC evidence</p></div>
-      <div class="toolbar"><button id="run-audit" class="run-audit" type="button"><span aria-hidden="true">▶</span> Run sample audit</button><label class="visually-hidden" for="scenario">Review case</label><select id="scenario"><option value="review">Axon review</option><option value="missing">Test: Missing evidence</option><option value="eval">Eval: Wrong period</option></select><a id="export" class="export" href="/demo/axon-evidence.csv" download>Export evidence <span aria-hidden="true">↓</span></a></div>
-    </div>
-    <section id="guide" class="guide" aria-labelledby="guide-title" hidden>
-      <div><span class="eyebrow" id="guide-count"></span><h2 id="guide-title" tabindex="-1"></h2><p id="guide-copy"></p></div>
-      <div id="guide-progress" class="guide-progress" aria-hidden="true"></div>
-      <div class="guide-actions"><button type="button" id="guide-back" class="subtle">Back</button><button type="button" id="guide-next" class="guide-next">Next</button><button type="button" id="guide-exit" class="subtle">Exit</button></div>
-    </section>
+    <!-- case-header:start --><section class="wb-case-header" aria-labelledby="case-title">
+      <p class="eyebrow">Axon Enterprise / FY2024</p>
+      <h1 id="case-title">Axon liabilities restatement</h1>
+      <div class="wb-case-summary">
+        <dl class="wb-case-figures">
+          <div><dt>Change in current liabilities</dt><dd>+$680.289M</dd></div>
+          <div><dt>Change in total liabilities</dt><dd>$0</dd></div>
+        </dl>
+        <a id="export" class="wb-evidence-export" href="/demo/axon-evidence.csv" download>Export evidence <span class="wb-icon" data-icon="download" data-size="16" aria-hidden="true"><!-- @license lucide-static v1.77.0 - ISC -->
+<svg aria-hidden="true" focusable="false"
+  class="lucide lucide-download"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</svg></span></a>
+      </div>
+    </section><!-- case-header:end -->
     <p class="visually-hidden" id="announcement" role="status">Loading comparison</p>
     <p id="load-error" class="callout warn" hidden>Could not load the evidence. Reload the page to try again.</p>
     <nav class="pane-nav" aria-label="Review panels"><button aria-pressed="true" data-panel="comparison">Comparison</button><button aria-pressed="false" data-panel="evidence">Evidence</button><button aria-pressed="false" data-panel="review">Review</button></nav>
@@ -61,7 +79,7 @@
       </section>
       <aside class="pane review" id="review" data-case-panel="verification" aria-labelledby="review-title">
         <div class="pane-heading"><div><span class="eyebrow">AUDIT TRAIL</span><h2 id="review-title">Verification</h2></div></div>
-        <div id="review-content"></div><p class="meta">Engine <a id="revision"></a></p>
+        <div id="review-content"></div><p class="meta">Verification implementation at <a id="revision"></a></p>
       </aside>
     </div>
 <section class="pane wb-panel" data-case-panel="trace"><h2>Trace</h2><p><span class="wb-icon" data-icon="list-tree" data-size="16" aria-hidden="true"><!-- @license lucide-static v1.77.0 - ISC -->
@@ -82,7 +100,7 @@
   <path d="M13 19h8" />
   <path d="M3 10a2 2 0 0 0 2 2h3" />
   <path d="M3 5v12a2 2 0 0 0 2 2h3" />
-</svg></span> No recorded agent trace for this case yet.</p><p>Recorded model performance will appear after model evaluation. <a href="/demo/benchmarks.html#axon-control">Inspect the deterministic Axon benchmark</a>.</p></section>
+</svg></span> No recorded agent trace for this case yet.</p><p>Recorded model performance will appear after model evaluation. <a href="/benchmarks#axon-control">Inspect the deterministic Axon benchmark</a>.</p></section>
   </main>
-<footer class="privacy-footer">Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy.html">Privacy note</a></footer></body>
+<footer class="privacy-footer">Page counts with no cookies and no IP addresses. Links I share may include a tag so I know which one was opened. <a href="/privacy">Privacy note</a></footer></body>
 </html>

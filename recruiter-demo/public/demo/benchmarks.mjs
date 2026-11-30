@@ -18,10 +18,10 @@ function metric(label, amount) {
 }
 
 async function load() {
-  const response = await fetch("axon-review.json");
+  const response = await fetch("/demo/axon-review.json");
   if (!response.ok) throw new Error("Axon evidence unavailable");
   const cases = benchmarkCases(await response.json());
-  const benchmarkResponse = await fetch("benchmark-evidence.json");
+  const benchmarkResponse = await fetch("/demo/benchmark-evidence.json");
   if (!benchmarkResponse.ok) throw new Error("Benchmark evidence unavailable");
   const pinned = await benchmarkResponse.json();
   const breadth = [

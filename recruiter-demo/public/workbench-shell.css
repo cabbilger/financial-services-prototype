@@ -37,3 +37,14 @@
   .wb-case .wb-case-grid { grid-template-columns: minmax(0, 1fr); }
   .wb-case .pane-nav { display: none; }
 }
+
+.wb-explorer h1, .wb-explorer h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+main.workspace.wb-case { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(16px, 3.5vw, 50px); box-sizing: border-box; }
+.wb-case-header { margin: 28px 0 24px; }
+.wb-case-header h1 { margin: 6px 0 16px; font: 400 clamp(1.7rem, 4vw, 3.25rem)/1.1 Georgia, "Times New Roman", serif; }
+.wb-case-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.wb-case-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 0; max-width: 100%; }
+.wb-case-figures div { display: flex; flex-direction: column-reverse; min-width: 0; }
+.wb-case-figures dt { font-size: .85rem; }
+.wb-case-figures dd { margin: 0; white-space: nowrap; font: 400 clamp(1.4rem, 3.3vw, 2.4rem)/1.15 Georgia, "Times New Roman", serif; }
+.wb-evidence-export { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid #cfdcd2; border-radius: 4px; background: #fff; color: #235d48; font-weight: 650; }
