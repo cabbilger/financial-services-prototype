@@ -8,7 +8,7 @@ send_metrics = false
 enabled = false
 [vars]
 # Production origins only. Localhost origins live in wrangler.dev.toml and never here.
-ALLOWED_ORIGINS = '{"https://liquidity.burkebilger.com":"stress","https://stress.burkebilger.com":"stress","https://evals.burkebilger.com":"workbench"}'
+ALLOWED_ORIGINS = '{"https://liquidity.burkebilger.com":"stress","https://evals.burkebilger.com":"workbench"}'
 PAGE_PATHS = '["/","/demo/","/demo/amazon.html","/demo/apple.html","/demo/benchmarks.html","/demo/explorer.html","/privacy.html","/cases/amazon","/cases/apple-ltm","/cases/axon-restatement","/cases/malibu-ebitda","/methodology.html","/benchmarks","/methodology","/explorer","/privacy"]'
 CAMPAIGN_TAGS = '["test-ops-1","test-fin-1","gdm-1","gdm-2","gdm-3","ant-1","ant-2","ant-3","oai-1","oai-2","oai-3","rec-1","rec-2","rec-3","rec-4","rec-5","app-1","app-2","app-3","app-4","app-5","resume","sig","zz-test"]'
 [[d1_databases]]
