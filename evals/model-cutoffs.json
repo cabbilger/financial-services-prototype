@@ -1,0 +1,14 @@
+[
+  {
+    "model": "Gemini 3 Flash",
+    "cutoff_month": "2025-01",
+    "cutoff_through": "2025-01-31",
+    "source": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-3"
+  },
+  {
+    "model": "Gemini 3.6 Flash",
+    "cutoff_month": "2026-03",
+    "cutoff_through": "2026-03-31",
+    "source": "https://deepmind.google/models/model-cards/gemini-3-6-flash/"
+  }
+]
